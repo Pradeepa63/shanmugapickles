@@ -260,11 +260,11 @@ const ProductDetail = () => {
                   <div className="mb-6">
                     <div className="flex items-center gap-2">
                       <span className="text-2xl font-semibold text-pickle-800">
-                        ${product.price.toFixed(2)}
+                      ₹{product.price.toFixed(2)}
                       </span>
                       {product.compareAtPrice && (
                         <span className="text-lg text-pickle-400 line-through">
-                          ${product.compareAtPrice.toFixed(2)}
+                          ₹{product.compareAtPrice.toFixed(2)}
                         </span>
                       )}
                       {product.isOnSale && (
@@ -327,7 +327,7 @@ const ProductDetail = () => {
                       <div>
                         <p className="text-pickle-800 font-medium">Free shipping</p>
                         <p className="text-sm text-pickle-600">
-                          On orders over $50. Otherwise flat rate of $5.99.
+                          On orders over ₹50. Otherwise flat rate of $5.99.
                         </p>
                       </div>
                     </div>

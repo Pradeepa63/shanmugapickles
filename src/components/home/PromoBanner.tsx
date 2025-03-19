@@ -7,7 +7,7 @@ const PromoBanner = () => {
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-3xl mx-auto text-center">
           <span className="inline-block py-1 px-3 bg-white text-pickle-700 text-sm font-medium rounded-full mb-4 md:mb-6">
-            Free Shipping on Orders Over $50
+            Free Shipping on Orders Over ₹50
           </span>
           <h2 className="heading-lg text-white mb-4 md:mb-6">
             Join Our Pickle of the Month Club

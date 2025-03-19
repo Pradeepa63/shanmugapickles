@@ -26,7 +26,7 @@ const Contact = () => {
       setEmail("");
       setMessage("");
       setIsSubmitting(false);
-    }, 1000);
+    }, 800);
   };
 
   return (
@@ -113,8 +113,8 @@ const Contact = () => {
                     <MapPin className="h-5 w-5 text-pickle-600 mt-1 mr-3" />
                     <div>
                       <h3 className="font-medium text-pickle-700">Address</h3>
-                      <p className="text-pickle-600">123 Pickle Lane</p>
-                      <p className="text-pickle-600">Crunchville, PK 54321</p>
+                      <p className="text-pickle-600">sedan kinatru street</p>
+                      <p className="text-pickle-600">thiruthangal,626130</p>
                     </div>
                   </div>
                   
@@ -122,7 +122,7 @@ const Contact = () => {
                     <Phone className="h-5 w-5 text-pickle-600 mt-1 mr-3" />
                     <div>
                       <h3 className="font-medium text-pickle-700">Phone</h3>
-                      <p className="text-pickle-600">(555) 123-4567</p>
+                      <p className="text-pickle-600">(91) 6383786437</p>
                     </div>
                   </div>
                   
@@ -130,7 +130,7 @@ const Contact = () => {
                     <Mail className="h-5 w-5 text-pickle-600 mt-1 mr-3" />
                     <div>
                       <h3 className="font-medium text-pickle-700">Email</h3>
-                      <p className="text-pickle-600">hello@picklejar.com</p>
+                      <p className="text-pickle-600">shanmugapickles@gmail.com</p>
                     </div>
                   </div>
                   
@@ -142,34 +142,6 @@ const Contact = () => {
                       <p className="text-pickle-600">Saturday: 10am - 4pm</p>
                       <p className="text-pickle-600">Sunday: Closed</p>
                     </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="bg-white rounded-lg shadow-md p-6 md:p-8">
-                <h2 className="text-2xl font-display font-semibold text-pickle-700 mb-6">
-                  Frequently Asked Questions
-                </h2>
-                
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="font-medium text-pickle-700">Do you ship internationally?</h3>
-                    <p className="text-pickle-600 text-sm">Currently, we only ship within the continental United States. We're working on expanding our shipping options.</p>
-                  </div>
-                  
-                  <div>
-                    <h3 className="font-medium text-pickle-700">How long do your pickles last?</h3>
-                    <p className="text-pickle-600 text-sm">Our pickles stay fresh for up to 6 months when unopened. Once opened, they should be refrigerated and consumed within 4 weeks.</p>
-                  </div>
-                  
-                  <div>
-                    <h3 className="font-medium text-pickle-700">Do you offer wholesale options?</h3>
-                    <p className="text-pickle-600 text-sm">Yes! We work with specialty food shops, restaurants, and markets. Contact us for wholesale inquiries.</p>
-                  </div>
-                  
-                  <div>
-                    <h3 className="font-medium text-pickle-700">Can I visit your facility?</h3>
-                    <p className="text-pickle-600 text-sm">We offer tours of our pickle factory every Saturday. Reservations are required, so please contact us to schedule your visit.</p>
                   </div>
                 </div>
               </div>

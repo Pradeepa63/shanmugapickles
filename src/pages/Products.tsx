@@ -1,11 +1,10 @@
 
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { SlidersHorizontal, X, ChevronDown, CheckIcon } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
 import ProductCard from "../components/ui/ProductCard";
-import CategoryBadge from "../components/ui/CategoryBadge";
 import { Product, products } from "../data/products";
 
 const Products = () => {
@@ -36,11 +35,9 @@ const Products = () => {
     { id: "dill", name: "Dill" },
     { id: "spicy", name: "Spicy" },
     { id: "sweet", name: "Sweet" },
-    { id: "specialty", name: "Specialty" }
   ];
   
   const sortOptions = [
-    { id: "featured", name: "Featured" },
     { id: "price-asc", name: "Price: Low to High" },
     { id: "price-desc", name: "Price: High to Low" },
     { id: "name-asc", name: "Name: A to Z" },
@@ -77,30 +74,6 @@ const Products = () => {
         product => product.price >= priceRange[0] && product.price <= priceRange[1]
       );
       
-      // Apply sorting
-      switch (sortOption) {
-        case "price-asc":
-          result.sort((a, b) => a.price - b.price);
-          break;
-        case "price-desc":
-          result.sort((a, b) => b.price - a.price);
-          break;
-        case "name-asc":
-          result.sort((a, b) => a.name.localeCompare(b.name));
-          break;
-        case "name-desc":
-          result.sort((a, b) => b.name.localeCompare(a.name));
-          break;
-        default:
-          // Featured sorting - best sellers first, then new arrivals
-          result.sort((a, b) => {
-            if (a.isBestSeller && !b.isBestSeller) return -1;
-            if (!a.isBestSeller && b.isBestSeller) return 1;
-            if (a.isNewArrival && !b.isNewArrival) return -1;
-            if (!a.isNewArrival && b.isNewArrival) return 1;
-            return 0;
-          });
-      }
       
       setFilteredProducts(result);
       setIsLoading(false);
@@ -130,11 +103,7 @@ const Products = () => {
     setSortOption(value);
   };
   
-  const handlePriceChange = (event: React.ChangeEvent<HTMLInputElement>, index: number) => {
-    const newPriceRange = [...priceRange];
-    newPriceRange[index] = parseInt(event.target.value);
-    setPriceRange(newPriceRange);
-  };
+  
   
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(event.target.value);
@@ -181,67 +150,7 @@ const Products = () => {
           ))}
         </div>
       </div>
-      
-      {/* Price Range */}
-      <div>
-        <h3 className="font-medium text-pickle-800 mb-3">Price Range</h3>
-        <div className="space-y-4">
-          <div className="flex justify-between">
-            <span className="text-pickle-600">${priceRange[0]}</span>
-            <span className="text-pickle-600">${priceRange[1]}</span>
-          </div>
-          <div className="relative">
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={priceRange[0]}
-              onChange={(e) => handlePriceChange(e, 0)}
-              className="w-full h-2 bg-cream-200 rounded-lg appearance-none cursor-pointer"
-            />
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={priceRange[1]}
-              onChange={(e) => handlePriceChange(e, 1)}
-              className="w-full h-2 bg-cream-200 rounded-lg appearance-none cursor-pointer absolute top-0"
-            />
-          </div>
-          <div className="flex gap-2">
-            <div>
-              <label className="text-xs text-pickle-600 block mb-1">Min ($)</label>
-              <input
-                type="number"
-                min={0}
-                max={priceRange[1]}
-                value={priceRange[0]}
-                onChange={(e) => handlePriceChange(e, 0)}
-                className="w-full px-2 py-1 border border-cream-300 rounded-md text-sm"
-              />
-            </div>
-            <div>
-              <label className="text-xs text-pickle-600 block mb-1">Max ($)</label>
-              <input
-                type="number"
-                min={priceRange[0]}
-                max={100}
-                value={priceRange[1]}
-                onChange={(e) => handlePriceChange(e, 1)}
-                className="w-full px-2 py-1 border border-cream-300 rounded-md text-sm"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      {/* Clear Filters */}
-      <button
-        onClick={clearFilters}
-        className="text-pickle-600 text-sm hover:text-pickle-800 transition-colors"
-      >
-        Clear All Filters
-      </button>
+
     </div>
   );
 
@@ -280,25 +189,7 @@ const Products = () => {
             {/* Product Grid */}
             <div className="flex-grow">
               {/* Sort - Desktop */}
-              <div className="hidden lg:flex justify-between items-center mb-6">
-                <p className="text-pickle-600">
-                  Showing <span className="font-medium text-pickle-800">{filteredProducts.length}</span> {filteredProducts.length === 1 ? 'product' : 'products'}
-                </p>
-                <div className="flex items-center gap-2">
-                  <span className="text-pickle-600">Sort by:</span>
-                  <select
-                    value={sortOption}
-                    onChange={(e) => handleSortChange(e.target.value)}
-                    className="px-3 py-2 border border-cream-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-pickle-500"
-                  >
-                    {sortOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {option.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+             
               
               {/* Active Filters */}
               {(category || searchQuery || priceRange[0] > 0 || priceRange[1] < 100) && (

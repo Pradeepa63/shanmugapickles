@@ -34,6 +34,7 @@ const CartItem = ({ item }: CartItemProps) => {
           src={item.image} 
           alt={item.name} 
           className="w-full h-full object-cover"
+          loading="lazy"
         />
       </div>
       
@@ -64,7 +65,7 @@ const CartItem = ({ item }: CartItemProps) => {
           
           {/* Price */}
           <div className="font-medium text-pickle-800">
-            ${(item.price * item.quantity).toFixed(2)}
+          ₹{(item.price * item.quantity).toFixed(2)}
           </div>
         </div>
       </div>

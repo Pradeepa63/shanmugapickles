@@ -28,7 +28,7 @@ const About = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
             <div>
               <img 
-                src="/placeholder.svg" 
+                src="/shop.jpg" 
                 alt="Our pickle farm" 
                 className="rounded-lg shadow-md h-full object-cover" 
               />

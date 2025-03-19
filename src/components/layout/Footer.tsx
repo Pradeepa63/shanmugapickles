@@ -68,11 +68,6 @@ const Footer = () => {
                   Sweet Pickles
                 </Link>
               </li>
-              <li>
-                <Link to="/products?category=specialty" className="text-pickle-600 hover:text-pickle-800 transition-colors">
-                  Specialty Pickles
-                </Link>
-              </li>
             </ul>
           </div>
 
@@ -83,16 +78,6 @@ const Footer = () => {
               <li>
                 <Link to="/about" className="text-pickle-600 hover:text-pickle-800 transition-colors">
                   Our Story
-                </Link>
-              </li>
-              <li>
-                <Link to="/process" className="text-pickle-600 hover:text-pickle-800 transition-colors">
-                  Pickling Process
-                </Link>
-              </li>
-              <li>
-                <Link to="/sustainability" className="text-pickle-600 hover:text-pickle-800 transition-colors">
-                  Sustainability
                 </Link>
               </li>
               <li>
@@ -109,8 +94,8 @@ const Footer = () => {
             <ul className="space-y-3">
               <li className="flex items-start space-x-2">
                 <Mail size={18} className="text-pickle-500 mt-1 flex-shrink-0" />
-                <a href="mailto:hello@picklejar.com" className="text-pickle-600 hover:text-pickle-800 transition-colors">
-                  hello@picklejar.com
+                <a href="mailto:shanmugapickles@gmail.com" className="text-pickle-600 hover:text-pickle-800 transition-colors">
+                shanmugapickles@gmail.com
                 </a>
               </li>
               <li>
@@ -123,37 +108,12 @@ const Footer = () => {
                   Shipping & Returns
                 </Link>
               </li>
-              <li>
-                <Link to="/wholesale" className="text-pickle-600 hover:text-pickle-800 transition-colors">
-                  Wholesale Inquiries
-                </Link>
-              </li>
             </ul>
           </div>
         </div>
 
-        {/* Newsletter */}
-        <div className="mb-12 bg-white p-8 rounded-lg shadow-sm">
-          <div className="max-w-3xl mx-auto text-center">
-            <h3 className="font-display text-2xl font-medium mb-3 text-pickle-700">
-              Join our pickle community
-            </h3>
-            <p className="text-pickle-600 mb-6">
-              Subscribe to our newsletter for recipes, special offers, and pickle facts.
-            </p>
-            <form className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                className="flex-grow px-4 py-3 rounded-md border border-cream-300 focus:outline-none focus:ring-2 focus:ring-pickle-500 focus:border-transparent"
-                required
-              />
-              <button type="submit" className="btn-primary whitespace-nowrap">
-                Subscribe
-              </button>
-            </form>
-          </div>
-        </div>
+     
+    
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-cream-200 flex flex-col md:flex-row justify-between items-center gap-4">
@@ -166,9 +126,6 @@ const Footer = () => {
             </Link>
             <Link to="/terms" className="text-pickle-600 hover:text-pickle-800 transition-colors">
               Terms of Service
-            </Link>
-            <Link to="/accessibility" className="text-pickle-600 hover:text-pickle-800 transition-colors">
-              Accessibility
             </Link>
           </div>
         </div>

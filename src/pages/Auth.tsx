@@ -5,8 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Mail, Lock, User, UserCheck, Loader2 } from "lucide-react";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+
 
 const Auth = () => {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -88,7 +87,7 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header />
+
       
       <main className="flex-grow py-20">
         <div className="container mx-auto px-4">
@@ -206,8 +205,6 @@ const Auth = () => {
           </div>
         </div>
       </main>
-      
-      <Footer />
     </div>
   );
 };
