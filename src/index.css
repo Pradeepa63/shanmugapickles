@@ -124,8 +124,10 @@
     @apply text-xl md:text-2xl font-display font-medium leading-tight;
   }
 
+  /* Fix for circular dependency - remove text-lg from @apply */
   .text-lg {
-    @apply text-lg leading-relaxed;
+    @apply leading-relaxed;
+    font-size: 1.125rem; /* This is what text-lg does in Tailwind */
   }
 
   .text-md {
