@@ -226,87 +226,85 @@ const Header = () => {
           </div>
         )}
 
-        {/* Mobile Menu */}
-        <div
-          className={`fixed inset-0 z-50 bg-white flex flex-col pt-20 pb-6 px-6 transform transition-transform duration-300 ease-in-out ${
-            mobileMenuOpen ? "translate-y-0" : "-translate-y-full"
-          }`}
-        >
-          <nav className="flex flex-col space-y-6 mt-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                className={`text-lg font-medium ${
-                  location.pathname === link.to
-                    ? "text-pickle-700"
-                    : "text-pickle-600"
-                }`}
+        {/* Mobile Menu - Modified to remove sliding animation */}
+        {mobileMenuOpen && (
+          <div className="fixed inset-0 z-50 bg-white flex flex-col pt-20 pb-6 px-6">
+            <nav className="flex flex-col space-y-6 mt-8">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className={`text-lg font-medium ${
+                    location.pathname === link.to
+                      ? "text-pickle-700"
+                      : "text-pickle-600"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+              {isAdmin && adminLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="text-lg font-medium text-accent flex items-center"
+                >
+                  <ShieldCheck size={18} className="mr-2" />
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="mt-auto space-y-4">
+              <button
+                onClick={() => setSearchOpen(!searchOpen)}
+                className="flex items-center space-x-2 text-pickle-600 py-2"
               >
-                {link.label}
-              </Link>
-            ))}
-            {isAdmin && adminLinks.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                className="text-lg font-medium text-accent flex items-center"
-              >
-                <ShieldCheck size={18} className="mr-2" />
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="mt-auto space-y-4">
-            <button
-              onClick={() => setSearchOpen(!searchOpen)}
-              className="flex items-center space-x-2 text-pickle-600 py-2"
-            >
-              <Search size={20} />
-              <span>Search</span>
-            </button>
-            
-            {user ? (
-              <div className="border-t border-pickle-100 pt-4">
-                <div className="flex items-center space-x-3 mb-4">
-                  <Avatar className="h-10 w-10 border border-pickle-200">
-                    <AvatarImage src={profile?.avatar_url || ""} />
-                    <AvatarFallback className="bg-pickle-100 text-pickle-700">
-                      {profile?.username?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <div className="font-medium">{profile?.username}</div>
-                    <div className="text-sm text-pickle-500">{user.email}</div>
+                <Search size={20} />
+                <span>Search</span>
+              </button>
+              
+              {user ? (
+                <div className="border-t border-pickle-100 pt-4">
+                  <div className="flex items-center space-x-3 mb-4">
+                    <Avatar className="h-10 w-10 border border-pickle-200">
+                      <AvatarImage src={profile?.avatar_url || ""} />
+                      <AvatarFallback className="bg-pickle-100 text-pickle-700">
+                        {profile?.username?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <div className="font-medium">{profile?.username}</div>
+                      <div className="text-sm text-pickle-500">{user.email}</div>
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    <Link
+                      to="/profile"
+                      className="flex items-center text-pickle-600 py-2"
+                    >
+                      <User size={20} className="mr-2" />
+                      <span>Profile</span>
+                    </Link>
+                    <button
+                      onClick={handleSignOut}
+                      className="flex items-center text-pickle-600 py-2"
+                    >
+                      <LogOut size={20} className="mr-2" />
+                      <span>Sign Out</span>
+                    </button>
                   </div>
                 </div>
-                <div className="space-y-3">
-                  <Link
-                    to="/profile"
-                    className="flex items-center text-pickle-600 py-2"
-                  >
-                    <User size={20} className="mr-2" />
-                    <span>Profile</span>
-                  </Link>
-                  <button
-                    onClick={handleSignOut}
-                    className="flex items-center text-pickle-600 py-2"
-                  >
-                    <LogOut size={20} className="mr-2" />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <Link
-                to="/auth"
-                className="btn-primary w-full justify-center"
-              >
-                Sign In
-              </Link>
-            )}
+              ) : (
+                <Link
+                  to="/auth"
+                  className="btn-primary w-full justify-center"
+                >
+                  Sign In
+                </Link>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </header>
   );
