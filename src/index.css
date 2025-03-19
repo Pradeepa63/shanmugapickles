@@ -134,12 +134,16 @@
     @apply text-base leading-relaxed;
   }
 
+  /* Fix for circular dependency - remove text-sm from @apply */
   .text-sm {
-    @apply text-sm leading-relaxed;
+    @apply leading-relaxed;
+    font-size: 0.875rem; /* This is what text-sm does in Tailwind */
   }
 
+  /* Fix for possible circular dependency - remove text-xs from @apply */
   .text-xs {
-    @apply text-xs leading-relaxed;
+    @apply leading-relaxed;
+    font-size: 0.75rem; /* This is what text-xs does in Tailwind */
   }
   
   .btn-primary {
