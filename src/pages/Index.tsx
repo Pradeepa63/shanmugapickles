@@ -7,11 +7,13 @@ import Footer from "../components/layout/Footer";
 import ProductCard from "../components/ui/ProductCard";
 import CategoryBadge from "../components/ui/CategoryBadge";
 import { getBestSellers, getNewArrivals } from "../data/products";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const Index = () => {
   const [bestSellers, setBestSellers] = useState(getBestSellers(4));
   const [newArrivals, setNewArrivals] = useState(getNewArrivals(4));
   const [isVisible, setIsVisible] = useState(false);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     // Trigger animation after component mounts
@@ -22,38 +24,29 @@ const Index = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
 
-      <main className="flex-grow">
-        {/* Hero Section */}
-        <section className="relative h-screen flex items-center overflow-hidden">
-          <div 
-            className="absolute inset-0 bg-cover bg-center z-0"
-            style={{ 
-              backgroundImage: "url('https://images.unsplash.com/photo-1563805042-7684c019e1cb?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')" 
-            }}
-          >
-            <div className="absolute inset-0 bg-black bg-opacity-40"></div>
-          </div>
-          
-          <div className="container mx-auto px-4 relative z-10">
+      <main className="flex-grow pt-20 md:pt-0">
+        {/* Hero Section - no background image */}
+        <section className="relative min-h-[60vh] md:min-h-[80vh] flex items-center bg-gradient-to-br from-cream-100 to-pickle-50">
+          <div className="container mx-auto px-4 relative z-10 py-20 md:py-0">
             <div 
               className={`max-w-2xl transition-all duration-1000 transform ${
                 isVisible ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"
               }`}
             >
-              <span className="inline-block py-1 px-3 bg-accent text-pickle-800 text-sm font-medium rounded-full mb-6">
+              <span className="inline-block py-1 px-3 bg-accent text-pickle-800 text-sm font-medium rounded-full mb-4 md:mb-6">
                 Artisanal Pickles
               </span>
-              <h1 className="heading-xl text-white mb-6">
+              <h1 className="heading-xl text-pickle-800 mb-4 md:mb-6">
                 Handcrafted Pickles for Pickle Enthusiasts
               </h1>
-              <p className="text-lg text-white/90 mb-8 max-w-lg">
+              <p className="text-md md:text-lg text-pickle-600 mb-6 md:mb-8 max-w-lg">
                 Small-batch pickles made with locally sourced ingredients and traditional family recipes.
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link to="/products" className="btn-primary">
                   Shop Now
                 </Link>
-                <Link to="/about" className="btn-outline text-white border-white hover:bg-white/10">
+                <Link to="/about" className="btn-outline">
                   Our Story
                 </Link>
               </div>
@@ -62,16 +55,16 @@ const Index = () => {
         </section>
 
         {/* Categories Section */}
-        <section className="py-20 bg-cream-50">
+        <section className="py-12 md:py-20 bg-cream-50">
           <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="heading-lg text-pickle-800 mb-4">Explore Our Categories</h2>
+            <div className="text-center mb-8 md:mb-12">
+              <h2 className="heading-lg text-pickle-800 mb-2 md:mb-4">Explore Our Categories</h2>
               <p className="text-pickle-600 max-w-2xl mx-auto">
                 Discover the perfect pickle for every occasion, from traditional dill to adventurous specialty flavors.
               </p>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
               {["dill", "spicy", "sweet", "specialty"].map((category) => (
                 <Link 
                   key={category} 
@@ -91,14 +84,14 @@ const Index = () => {
                     <div className="absolute inset-0 bg-gradient-to-t from-pickle-900/80 to-transparent transition-opacity duration-300 group-hover:opacity-90"></div>
                   </div>
                   
-                  <div className="absolute inset-0 flex flex-col justify-end p-6">
-                    <div className="mb-3">
+                  <div className="absolute inset-0 flex flex-col justify-end p-4 md:p-6">
+                    <div className="mb-2 md:mb-3">
                       <CategoryBadge category={category as any} />
                     </div>
-                    <h3 className="text-2xl font-display text-white mb-2 group-hover:translate-x-2 transition-transform duration-300">
+                    <h3 className="text-xl md:text-2xl font-display text-white mb-1 md:mb-2 group-hover:translate-x-2 transition-transform duration-300">
                       {category.charAt(0).toUpperCase() + category.slice(1)} Pickles
                     </h3>
-                    <p className="text-white/80 mb-4 max-w-xs">
+                    <p className="text-white/80 mb-3 md:mb-4 text-sm md:text-base max-w-xs">
                       {category === "dill" 
                         ? "Traditional pickles with herbs and garlic." 
                         : category === "spicy" 
@@ -107,7 +100,7 @@ const Index = () => {
                         ? "Balanced sweetness with classic pickle crunch." 
                         : "Unique flavors for the adventurous palate."}
                     </p>
-                    <span className="text-accent flex items-center gap-1 group-hover:gap-3 transition-all duration-300">
+                    <span className="text-accent flex items-center gap-1 group-hover:gap-3 transition-all duration-300 text-sm md:text-base">
                       Explore <ArrowRight size={16} />
                     </span>
                   </div>
@@ -118,11 +111,11 @@ const Index = () => {
         </section>
         
         {/* Best Sellers Section */}
-        <section className="py-20">
+        <section className="py-12 md:py-20">
           <div className="container mx-auto px-4">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12">
               <div>
-                <h2 className="heading-lg text-pickle-800 mb-4">Best Sellers</h2>
+                <h2 className="heading-lg text-pickle-800 mb-2 md:mb-4">Best Sellers</h2>
                 <p className="text-pickle-600 max-w-xl">
                   Our most loved pickles that keep our customers coming back for more.
                 </p>
@@ -132,7 +125,7 @@ const Index = () => {
               </Link>
             </div>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
               {bestSellers.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -141,22 +134,16 @@ const Index = () => {
         </section>
         
         {/* Banner Section */}
-        <section className="py-16 bg-pickle-500 relative overflow-hidden">
-          <div 
-            className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-overlay"
-            style={{ 
-              backgroundImage: "url('https://images.unsplash.com/photo-1598511756475-c722aebd333e?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')" 
-            }}
-          ></div>
+        <section className="py-12 md:py-16 bg-pickle-500 relative overflow-hidden">
           <div className="container mx-auto px-4 relative z-10">
             <div className="max-w-3xl mx-auto text-center">
-              <span className="inline-block py-1 px-3 bg-white text-pickle-700 text-sm font-medium rounded-full mb-6">
+              <span className="inline-block py-1 px-3 bg-white text-pickle-700 text-sm font-medium rounded-full mb-4 md:mb-6">
                 Free Shipping on Orders Over $50
               </span>
-              <h2 className="heading-lg text-white mb-6">
+              <h2 className="heading-lg text-white mb-4 md:mb-6">
                 Join Our Pickle of the Month Club
               </h2>
-              <p className="text-white/90 text-lg mb-8">
+              <p className="text-white/90 text-md md:text-lg mb-6 md:mb-8">
                 Get a curated selection of our finest pickles delivered to your door each month, with exclusive flavors not available in our store.
               </p>
               <Link to="/subscription" className="btn-primary bg-white text-pickle-700 hover:bg-cream-100">
@@ -167,11 +154,11 @@ const Index = () => {
         </section>
         
         {/* New Arrivals Section */}
-        <section className="py-20 bg-cream-50">
+        <section className="py-12 md:py-20 bg-cream-50">
           <div className="container mx-auto px-4">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12">
               <div>
-                <h2 className="heading-lg text-pickle-800 mb-4">New Arrivals</h2>
+                <h2 className="heading-lg text-pickle-800 mb-2 md:mb-4">New Arrivals</h2>
                 <p className="text-pickle-600 max-w-xl">
                   The latest additions to our artisanal pickle collection.
                 </p>
@@ -181,7 +168,7 @@ const Index = () => {
               </Link>
             </div>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
               {newArrivals.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -190,10 +177,10 @@ const Index = () => {
         </section>
         
         {/* Features Section */}
-        <section className="py-20">
+        <section className="py-12 md:py-20">
           <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="heading-lg text-pickle-800 mb-4">Why Choose Our Pickles?</h2>
+            <div className="text-center mb-8 md:mb-16">
+              <h2 className="heading-lg text-pickle-800 mb-2 md:mb-4">Why Choose Our Pickles?</h2>
               <p className="text-pickle-600 max-w-2xl mx-auto">
                 We're passionate about creating the perfect pickle experience with quality ingredients and traditional methods.
               </p>
@@ -218,17 +205,17 @@ const Index = () => {
                 }
               ].map((feature, index) => (
                 <div key={index} className="flex flex-col items-center text-center">
-                  <div className="w-24 h-24 rounded-full overflow-hidden mb-6">
+                  <div className="w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden mb-4 md:mb-6">
                     <img
                       src={feature.icon}
                       alt={feature.title}
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <h3 className="font-display text-xl font-medium text-pickle-800 mb-3">
+                  <h3 className="font-display text-lg md:text-xl font-medium text-pickle-800 mb-2 md:mb-3">
                     {feature.title}
                   </h3>
-                  <p className="text-pickle-600">
+                  <p className="text-pickle-600 text-sm md:text-base">
                     {feature.description}
                   </p>
                 </div>
@@ -237,67 +224,18 @@ const Index = () => {
           </div>
         </section>
         
-        {/* Testimonials Section */}
-        <section className="py-20 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="heading-lg text-pickle-800 mb-4">What Our Customers Say</h2>
-              <p className="text-pickle-600 max-w-2xl mx-auto">
-                Don't just take our word for it. Here's what pickle enthusiasts have to say about our products.
-              </p>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {[
-                {
-                  quote: "These are the best pickles I've ever had. The crunch, the flavor, the balance of spices... perfection!",
-                  author: "Sarah K.",
-                  location: "Portland, OR"
-                },
-                {
-                  quote: "The Whiskey Sour Pickle is a game changer. I never knew pickles could be so sophisticated and complex.",
-                  author: "Michael T.",
-                  location: "Chicago, IL"
-                },
-                {
-                  quote: "I've been subscribing to the Pickle of the Month Club for a year now, and each delivery is a delightful surprise.",
-                  author: "Jessica M.",
-                  location: "Austin, TX"
-                }
-              ].map((testimonial, index) => (
-                <div key={index} className="bg-cream-50 p-8 rounded-lg">
-                  <div className="flex items-center gap-1 text-accent mb-4">
-                    {[...Array(5)].map((_, i) => (
-                      <svg key={i} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-                        <path fillRule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clipRule="evenodd" />
-                      </svg>
-                    ))}
-                  </div>
-                  <blockquote className="text-pickle-700 mb-6 italic">
-                    "{testimonial.quote}"
-                  </blockquote>
-                  <div>
-                    <p className="font-medium text-pickle-800">{testimonial.author}</p>
-                    <p className="text-sm text-pickle-500">{testimonial.location}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-        
         {/* CTA Section */}
-        <section className="py-16 bg-pickle-900 text-white">
+        <section className="py-12 md:py-16 bg-pickle-900 text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8">
                 <div>
-                  <h2 className="heading-md mb-3">Ready to Experience Artisanal Pickles?</h2>
-                  <p className="text-white/80 max-w-lg">
+                  <h2 className="heading-md mb-2 md:mb-3 text-center md:text-left">Ready to Experience Artisanal Pickles?</h2>
+                  <p className="text-white/80 max-w-lg text-center md:text-left">
                     Start your pickle journey today with our curated selection of handcrafted flavors.
                   </p>
                 </div>
-                <Link to="/products" className="btn-primary bg-white text-pickle-900 hover:bg-cream-100 whitespace-nowrap">
+                <Link to="/products" className="btn-primary bg-white text-pickle-900 hover:bg-cream-100 whitespace-nowrap w-full md:w-auto text-center">
                   Shop Now
                 </Link>
               </div>
