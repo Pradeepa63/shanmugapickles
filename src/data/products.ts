@@ -35,7 +35,7 @@ export const products: Product[] = [
     price: 8.99,
     image: "/public/dili.jpg",
     images: [
-    ""
+    "/public/dili.jpg"
   
     ],
     category: "dill",
@@ -60,7 +60,7 @@ export const products: Product[] = [
     price: 9.99,
     image: "/public/spciy.jpg",
     images: [
-      "",
+      "/public/spciy.jpg",
 
     ],
     category: "spicy",
@@ -86,7 +86,7 @@ export const products: Product[] = [
     image: "/public/bread.jpg",
     images: [
 
-      ""
+      "/public/bread.jpg"
     ],
     category: "sweet",
     shortDescription: "Sweet and tangy sliced pickles perfect for sandwiches and burgers.",
