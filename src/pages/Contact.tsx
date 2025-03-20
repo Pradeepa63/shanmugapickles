@@ -15,8 +15,7 @@ const Contact = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate API call
+  
     setTimeout(() => {
       toast({
         title: "Message Sent",

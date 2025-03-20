@@ -28,7 +28,6 @@ const CartItem = ({ item }: CartItemProps) => {
 
   return (
     <div className="flex items-start py-4 animate-fade-in">
-      {/* Product Image */}
       <div className="w-20 h-20 flex-shrink-0 bg-cream-100 rounded-md overflow-hidden">
         <img 
           src={item.image} 
@@ -37,14 +36,13 @@ const CartItem = ({ item }: CartItemProps) => {
           loading="lazy"
         />
       </div>
-      
-      {/* Product Details */}
+
       <div className="ml-4 flex-grow">
         <h3 className="font-medium text-pickle-800">{item.name}</h3>
         <p className="text-sm text-pickle-500 mb-2">{item.shortDescription}</p>
         
         <div className="flex items-center justify-between">
-          {/* Quantity Controls */}
+
           <div className="flex items-center border border-cream-300 rounded-md">
             <button
               onClick={handleDecreaseQuantity}
@@ -63,14 +61,14 @@ const CartItem = ({ item }: CartItemProps) => {
             </button>
           </div>
           
-          {/* Price */}
+        
           <div className="font-medium text-pickle-800">
           ₹{(item.price * item.quantity).toFixed(2)}
           </div>
         </div>
       </div>
       
-      {/* Remove Button */}
+    
       <button
         onClick={handleRemove}
         className="ml-4 text-pickle-400 hover:text-pickle-600 transition-colors"

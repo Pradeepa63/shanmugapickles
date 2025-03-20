@@ -39,7 +39,7 @@ const OrderTracking = () => {
   const [orderStatus, setOrderStatus] = useState<OrderStatus | null>(null);
   const [error, setError] = useState("");
   
-  // Handle form submission
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -59,15 +59,14 @@ const OrderTracking = () => {
       return;
     }
     
-    // Start searching animation
+ 
     setIsSearching(true);
     
-    // Simulate API call
+ 
     setTimeout(() => {
       setIsSearching(false);
       
-      // Check if order exists in our fake database
-      // For demo purposes, we'll show different statuses based on input
+      
       if (orderNumber.toLowerCase().includes('not')) {
         setOrderStatus({
           status: 'not-found',
@@ -197,7 +196,7 @@ const OrderTracking = () => {
     }, 1500);
   };
   
-  // Handle search again
+
   const handleSearchAgain = () => {
     setOrderStatus(null);
     setOrderNumber("");
@@ -320,7 +319,7 @@ const OrderTracking = () => {
                 </div>
               ) : (
                 <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-                  {/* Order Status Header */}
+           
                   <div className={`p-6 ${
                     orderStatus.status === 'delivered'
                       ? 'bg-green-50'
@@ -356,8 +355,7 @@ const OrderTracking = () => {
                       </div>
                     </div>
                   </div>
-                  
-                  {/* Order Details */}
+          
                   <div className="p-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                       <div>
@@ -412,18 +410,17 @@ const OrderTracking = () => {
                         </ul>
                       </div>
                     </div>
-                    
-                    {/* Tracking Timeline */}
+              
                     {orderStatus.steps && (
                       <div className="mb-8">
                         <h3 className="font-medium text-pickle-800 mb-4">
                           Shipping Status
                         </h3>
                         <div className="relative">
-                          {/* Progress Bar */}
+                         
                           <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-cream-200 z-0"></div>
                           
-                          {/* Steps */}
+                   
                           <div className="relative z-10 space-y-6">
                             {orderStatus.steps.map((step, index) => (
                               <div key={index} className="flex">
@@ -463,7 +460,7 @@ const OrderTracking = () => {
                       </div>
                     )}
                     
-                    {/* Action Buttons */}
+                   
                     <div className="flex flex-col sm:flex-row gap-4">
                       <button
                         onClick={handleSearchAgain}

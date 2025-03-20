@@ -176,7 +176,6 @@ const Admin = () => {
     try {
       setLoading(prev => ({ ...prev, users: true }));
       
-      // Get all profiles with their roles
       const { data: profilesData, error: profilesError } = await supabase
         .from('profiles')
         .select(`
@@ -186,21 +185,21 @@ const Admin = () => {
         
       if (profilesError) throw profilesError;
       
-      // Get roles separately
+   
       const { data: rolesData, error: rolesError } = await supabase
         .from('user_roles')
         .select('user_id, role');
         
       if (rolesError) throw rolesError;
       
-      // Combine the data
+    
       const combinedData = profilesData ? profilesData.map(profile => {
         const userRole = rolesData ? rolesData.find(r => r.user_id === profile.id) : null;
         
         return {
           id: profile.id,
           username: profile.username,
-          email: `${profile.username}@example.com`, // Mock email since we can't access it directly
+          email: `${profile.username}@example.com`, 
           role: userRole?.role || 'user'
         };
       }) : [];
@@ -268,7 +267,7 @@ const Admin = () => {
     try {
       setLoading(prev => ({ ...prev, orders: true }));
       
-      // Mock order data
+
       setTimeout(() => {
         setOrders([
           { 
@@ -474,7 +473,7 @@ const Admin = () => {
 
   const handleDeleteCategory = async (id: string) => {
     try {
-      // Check if any products are using this category
+    
       const { data: productsWithCategory, error: checkError } = await supabase
         .from('pickles')
         .select('id')
@@ -596,7 +595,7 @@ const Admin = () => {
       <main className="flex-grow py-10">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row gap-8">
-            {/* Sidebar */}
+    
             <aside className="w-full md:w-64 bg-white rounded-lg shadow-md p-6">
               <h2 className="text-xl font-semibold text-pickle-800 mb-6">Admin Panel</h2>
               <nav className="space-y-2">
@@ -669,7 +668,7 @@ const Admin = () => {
               </nav>
             </aside>
             
-            {/* Main Content */}
+          
             <div className="flex-1 bg-white rounded-lg shadow-md p-6">
               {activeTab === "dashboard" && (
                 <>

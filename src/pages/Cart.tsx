@@ -8,7 +8,7 @@ import CartItem from "../components/cart/CartItem";
 import CartSummary from "../components/cart/CartSummary";
 import { useCartContext } from "../context/CartContext";
 import { getBestSellers } from "../data/products";
-import ProductCard from "../components/ui/ProductCard";
+
 
 const Cart = () => {
   const { cart, clearCart } = useCartContext();
@@ -16,7 +16,7 @@ const Cart = () => {
   const [isVisible, setIsVisible] = useState(false);
   
   useEffect(() => {
-    // Trigger animation after component mounts
+  
     setIsVisible(true);
   }, []);
 
@@ -34,7 +34,7 @@ const Cart = () => {
                 isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
               }`}
             >
-              {/* Cart Items */}
+          
               <div className="lg:col-span-2">
                 <div className="bg-white rounded-lg shadow-sm p-6">
                   <div className="flex justify-between items-center mb-6">
@@ -68,7 +68,7 @@ const Cart = () => {
                 </div>
               </div>
               
-              {/* Order Summary */}
+              
               <div>
                 <CartSummary />
               </div>
@@ -92,21 +92,8 @@ const Cart = () => {
             </div>
           )}
           
-          {/* Product Suggestions */}
-          {cart.length === 0 && (
-            <div 
-              className={`mt-16 transition-all duration-500 delay-300 ${
-                isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-              }`}
-            >
-              <h2 className="heading-md text-pickle-800 mb-6">Popular Pickles</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                {suggestions.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            </div>
-          )}
+   
+          
         </div>
       </main>
       

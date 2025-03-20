@@ -33,9 +33,9 @@ export const products: Product[] = [
     id: "classic-dill-pickle",
     name: "Classic Dill Pickle",
     price: 8.99,
-    image: "/public/dili.jpg",
+    image: "/dili.jpg",
     images: [
-    "/public/dili.jpg"
+    "/dili.jpg"
   
     ],
     category: "dill",
@@ -58,9 +58,9 @@ export const products: Product[] = [
     id: "spicy-pickle",
     name: "Spicy Habanero Pickle",
     price: 9.99,
-    image: "/public/spciy.jpg",
+    image: "/spciy.jpg",
     images: [
-      "/public/spciy.jpg",
+      "/spciy.jpg",
 
     ],
     category: "spicy",
@@ -83,10 +83,10 @@ export const products: Product[] = [
     id: "sweet-bread-and-butter-pickle",
     name: "Sweet Bread & Butter Pickle",
     price: 8.99,
-    image: "/public/bread.jpg",
+    image: "/bread.jpg",
     images: [
 
-      "/public/bread.jpg"
+      "/bread.jpg"
     ],
     category: "sweet",
     shortDescription: "Sweet and tangy sliced pickles perfect for sandwiches and burgers.",

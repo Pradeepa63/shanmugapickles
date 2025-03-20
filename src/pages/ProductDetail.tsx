@@ -34,13 +34,12 @@ const ProductDetail = () => {
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [activeTab, setActiveTab] = useState<'description' | 'ingredients' | 'nutritional'>('description');
   
-  // Fetch product data
+
   useEffect(() => {
     window.scrollTo(0, 0);
     setLoading(true);
     setMainImageLoaded(false);
-    
-    // Simulate loading delay for smooth transitions
+
     const loadingTimeout = setTimeout(() => {
       if (id) {
         const foundProduct = getProductById(id);
@@ -49,7 +48,7 @@ const ProductDetail = () => {
           setThumbnailsLoaded(new Array(foundProduct.images.length).fill(false));
           setRelatedProducts(getRelatedProducts(foundProduct, 4));
         } else {
-          // Product not found
+       
           navigate("/products");
           toast.error("Product not found");
         }
@@ -60,7 +59,7 @@ const ProductDetail = () => {
     return () => clearTimeout(loadingTimeout);
   }, [id, navigate]);
   
-  // Handle quantity changes
+
   const increaseQuantity = () => {
     setQuantity(prev => prev + 1);
   };
@@ -71,14 +70,14 @@ const ProductDetail = () => {
     }
   };
   
-  // Handle add to cart
+  
   const handleAddToCart = () => {
     if (product) {
       addToCart(product, quantity);
     }
   };
   
-  // Handle favorite toggle
+
   const handleToggleFavorite = () => {
     setIsFavorite(!isFavorite);
     if (!isFavorite) {
@@ -88,7 +87,7 @@ const ProductDetail = () => {
     }
   };
   
-  // Handle thumbnail loading
+
   const handleThumbnailLoad = (index: number) => {
     setThumbnailsLoaded(prev => {
       const newLoaded = [...prev];
@@ -96,8 +95,7 @@ const ProductDetail = () => {
       return newLoaded;
     });
   };
-  
-  // Render ratings
+
   const renderStars = (rating: number) => {
     const stars = [];
     const fullStars = Math.floor(rating);
@@ -125,7 +123,7 @@ const ProductDetail = () => {
       
       <main className="flex-grow pt-24 pb-16">
         <div className="container mx-auto px-4">
-          {/* Breadcrumb */}
+  
           <div className="mb-6">
             <nav className="flex items-center text-sm text-pickle-600">
               <Link to="/" className="hover:text-pickle-800 transition-colors">Home</Link>
@@ -137,7 +135,7 @@ const ProductDetail = () => {
           </div>
           
           {loading ? (
-            // Loading State
+     
             <div className="flex flex-col md:flex-row gap-8">
               <div className="w-full md:w-1/2 animate-pulse">
                 <div className="aspect-square bg-cream-200 rounded-lg mb-4"></div>
@@ -159,11 +157,11 @@ const ProductDetail = () => {
             </div>
           ) : product ? (
             <>
-              {/* Product Details */}
+       
               <div className="flex flex-col md:flex-row gap-8 mb-16 animate-fade-in">
-                {/* Product Images */}
+                
                 <div className="w-full md:w-1/2">
-                  {/* Main Image */}
+       
                   <div className="relative aspect-square mb-4 bg-cream-50 rounded-lg overflow-hidden">
                     {!mainImageLoaded && (
                       <div className="absolute inset-0 flex items-center justify-center">
@@ -179,12 +177,12 @@ const ProductDetail = () => {
                       onLoad={() => setMainImageLoaded(true)}
                     />
                     
-                    {/* Category Badge */}
+                 
                     <div className="absolute top-4 left-4">
                       <CategoryBadge category={product.category} />
                     </div>
                     
-                    {/* Favorite Button */}
+             
                     <button
                       onClick={handleToggleFavorite}
                       className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center transition-colors hover:bg-white"
@@ -197,7 +195,7 @@ const ProductDetail = () => {
                     </button>
                   </div>
                   
-                  {/* Thumbnails */}
+                
                   <div className="flex gap-2 overflow-x-auto pb-2">
                     {product.images.map((image, index) => (
                       <button
@@ -228,9 +226,9 @@ const ProductDetail = () => {
                   </div>
                 </div>
                 
-                {/* Product Info */}
+   
                 <div className="w-full md:w-1/2">
-                  {/* Product name and badges */}
+               
                   <div className="mb-4">
                     <h1 className="heading-lg text-pickle-800 mb-2">{product.name}</h1>
                     <div className="flex items-center gap-4">
@@ -255,7 +253,7 @@ const ProductDetail = () => {
                     </div>
                   </div>
                   
-                  {/* Price */}
+            
                   <div className="mb-6">
                     <div className="flex items-center gap-2">
                       <span className="text-2xl font-semibold text-pickle-800">
@@ -274,12 +272,12 @@ const ProductDetail = () => {
                     </div>
                   </div>
                   
-                  {/* Short description */}
+               
                   <p className="text-pickle-600 mb-8">
                     {product.shortDescription}
                   </p>
                   
-                  {/* Quantity selector */}
+       
                   <div className="mb-6">
                     <label className="block text-pickle-800 font-medium mb-2">
                       Quantity
@@ -310,7 +308,7 @@ const ProductDetail = () => {
                     </div>
                   </div>
                   
-                  {/* Add to cart button */}
+            
                   <button
                     onClick={handleAddToCart}
                     className="w-full btn-primary flex items-center justify-center gap-2 mb-4"
@@ -318,8 +316,7 @@ const ProductDetail = () => {
                     <ShoppingCart size={18} />
                     Add to Cart
                   </button>
-                  
-                  {/* Shipping info */}
+            
                   <div className="bg-cream-50 p-4 rounded-lg mb-8">
                     <div className="flex items-start gap-3 mb-2">
                       <Truck size={18} className="text-pickle-600 mt-0.5" />
@@ -341,7 +338,7 @@ const ProductDetail = () => {
                     </div>
                   </div>
                   
-                  {/* Product details tabs */}
+           
                   <div>
                     <div className="flex border-b border-cream-200 mb-4">
                       <button
@@ -406,7 +403,7 @@ const ProductDetail = () => {
                 </div>
               </div>
               
-              {/* Related Products */}
+             
               <div className="mb-12 animate-fade-in">
                 <h2 className="heading-md text-pickle-800 mb-6">You Might Also Like</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">

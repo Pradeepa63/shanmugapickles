@@ -4,7 +4,6 @@ import Footer from "../components/layout/Footer";
 import { 
   Card, 
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle 
 } from "@/components/ui/card";

@@ -12,7 +12,7 @@ const Checkout = () => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   
-  // Form state
+
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -25,7 +25,7 @@ const Checkout = () => {
     paymentMethod: "card"
   });
 
-  // Handle form input changes
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
@@ -34,7 +34,7 @@ const Checkout = () => {
     }));
   };
 
-  // Handle form submission
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -45,13 +45,13 @@ const Checkout = () => {
     
     setIsSubmitting(true);
     
-    // Simulate API call for order processing
+   
     setTimeout(() => {
       toast.success("Order placed successfully!");
       clearCart();
       navigate("/");
       setIsSubmitting(false);
-    }, 1500);
+    }, 900);
   };
 
   return (
@@ -77,10 +77,10 @@ const Checkout = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Checkout Form */}
+    
               <div className="lg:col-span-2">
                 <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-sm p-6">
-                  {/* Contact Information */}
+                 
                   <div className="mb-8">
                     <h2 className="font-display text-xl font-medium text-pickle-800 mb-4">
                       Contact Information
@@ -145,7 +145,7 @@ const Checkout = () => {
                     </div>
                   </div>
                   
-                  {/* Shipping Address */}
+                
                   <div className="mb-8">
                     <h2 className="font-display text-xl font-medium text-pickle-800 mb-4">
                       Shipping Address
@@ -211,8 +211,7 @@ const Checkout = () => {
                       </div>
                     </div>
                   </div>
-                  
-                  {/* Payment Method */}
+                 
                   <div className="mb-8">
                     <h2 className="font-display text-xl font-medium text-pickle-800 mb-4">
                       Payment Method
@@ -254,7 +253,7 @@ const Checkout = () => {
                     </div>
                   </div>
                   
-                  {/* Submit Button */}
+           
                   <button
                     type="submit"
                     disabled={isSubmitting}
@@ -272,7 +271,7 @@ const Checkout = () => {
                 </form>
               </div>
               
-              {/* Order Summary */}
+       
               <div>
                 <CartSummary showCheckoutButton={false} />
               </div>

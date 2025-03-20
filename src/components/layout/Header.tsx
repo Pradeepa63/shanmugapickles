@@ -55,7 +55,7 @@ const Header = () => {
     { to: "/contact", label: "Contact" },
   ];
 
-  // Admin links only shown to admins
+
   const adminLinks = [
     { to: "/admin", label: "Admin Dashboard" },
   ];
@@ -156,10 +156,6 @@ const Header = () => {
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link to="/profile" className="cursor-pointer">
-                      <User className="mr-2 h-4 w-4" />
-                      <span>Profile</span>
-                    </Link>
                   </DropdownMenuItem>
                   {isAdmin && (
                     <DropdownMenuItem asChild>
@@ -278,13 +274,6 @@ const Header = () => {
                     </div>
                   </div>
                   <div className="space-y-3">
-                    <Link
-                      to="/profile"
-                      className="flex items-center text-pickle-600 py-2"
-                    >
-                      <User size={20} className="mr-2" />
-                      <span>Profile</span>
-                    </Link>
                     <button
                       onClick={handleSignOut}
                       className="flex items-center text-pickle-600 py-2"

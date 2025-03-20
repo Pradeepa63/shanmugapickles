@@ -8,7 +8,7 @@ import CategorySection from "@/components/home/CategorySection";
 import ProductsSection from "@/components/home/ProductsSection";
 
 const Index = () => {
-  // Increase the number of best sellers to show all available ones
+
   const [bestSellers] = useState(getBestSellers());
 
   return (
@@ -20,7 +20,7 @@ const Index = () => {
         <CategorySection />
         
         <ProductsSection 
-          title="Best Sellers"
+          title="Top Pickles"
           description="Our most loved pickles that keep our customers coming back for more."
           products={bestSellers}
           linkText="View All Products"
