@@ -9,7 +9,7 @@ const Footer = () => {
     <footer className="bg-cream-100 pt-16 pb-8">
       <div className="container mx-auto px-4 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-          {/* Brand Column */}
+        
           <div className="space-y-4">
             <Link to="/" className="block">
               <h2 className="text-2xl font-display font-semibold text-pickle-700">
@@ -81,7 +81,7 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/faq" className="text-pickle-600 hover:text-pickle-800 transition-colors">
+                <Link to="/faqs" className="text-pickle-600 hover:text-pickle-800 transition-colors">
                   FAQs
                 </Link>
               </li>
@@ -106,6 +106,15 @@ const Footer = () => {
               <li>
                 <Link to="/shipping" className="text-pickle-600 hover:text-pickle-800 transition-colors">
                   Shipping & Returns
+                </Link>
+              </li>
+              <li>
+                <Link to="/privacy" className="text-pickle-600 hover:text-pickle-800 transition-colors">
+                  Privacy Policy
+                </Link>
+              </li><li>
+                <Link to="/terms" className="text-pickle-600 hover:text-pickle-800 transition-colors">
+                  Terms & Conditions
                 </Link>
               </li>
             </ul>
