@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { 
@@ -327,7 +326,7 @@ const ProductDetail = () => {
                       <div>
                         <p className="text-pickle-800 font-medium">Free shipping</p>
                         <p className="text-sm text-pickle-600">
-                          On orders over ₹50. Otherwise flat rate of $5.99.
+                          On orders over ₹50. Otherwise flat rate of ₹5.99.
                         </p>
                       </div>
                     </div>

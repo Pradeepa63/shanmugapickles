@@ -85,10 +85,10 @@ const ProductCard = ({ product }: ProductCardProps) => {
           
           <div className="flex items-center justify-between">
             <div>
-              <span className="font-semibold text-pickle-800">${product.price.toFixed(2)}</span>
+              <span className="font-semibold text-pickle-800">₹{product.price.toFixed(2)}</span>
               {product.compareAtPrice && (
                 <span className="text-sm text-pickle-400 line-through ml-2">
-                  ${product.compareAtPrice.toFixed(2)}
+                  ₹{product.compareAtPrice.toFixed(2)}
                 </span>
               )}
             </div>
