@@ -5,7 +5,8 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Mail, Lock, User, UserCheck, Loader2 } from "lucide-react";
-
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
 
 const Auth = () => {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -49,7 +50,7 @@ const Auth = () => {
     try {
       if (isSignUp) {
         // Sign up
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -61,20 +62,31 @@ const Auth = () => {
         
         if (error) throw error;
         
-        toast({
-          title: "Account created!",
-          description: "Please check your email to verify your account",
-        });
+        if (data.user) {
+          toast({
+            title: "Account created!",
+            description: "Please check your email to verify your account",
+          });
+        }
       } else {
         // Sign in
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
         
         if (error) throw error;
+        
+        if (data.user) {
+          toast({
+            title: "Welcome back!",
+            description: "You have successfully signed in",
+          });
+          navigate("/");
+        }
       }
     } catch (error) {
+      console.error("Auth error:", error);
       toast({
         title: "Authentication error",
         description: error.message,
@@ -87,7 +99,7 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-
+      <Header />
       
       <main className="flex-grow py-20">
         <div className="container mx-auto px-4">
@@ -205,6 +217,8 @@ const Auth = () => {
           </div>
         </div>
       </main>
+      
+      <Footer />
     </div>
   );
 };
