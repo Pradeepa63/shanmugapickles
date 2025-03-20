@@ -1,6 +1,6 @@
 
-import { ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { ReactNode, useEffect } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useUser } from "@/context/UserContext";
 import { Loader2 } from "lucide-react";
 
@@ -11,6 +11,15 @@ type ProtectedRouteProps = {
 
 const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps) => {
   const { user, isAdmin, isLoading } = useUser();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      navigate("/auth", { replace: true });
+    } else if (!isLoading && requireAdmin && !isAdmin) {
+      navigate("/", { replace: true });
+    }
+  }, [isLoading, user, isAdmin, requireAdmin, navigate]);
 
   if (isLoading) {
     return (
