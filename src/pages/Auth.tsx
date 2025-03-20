@@ -87,9 +87,25 @@ const Auth = () => {
       }
     } catch (error) {
       console.error("Auth error:", error);
+      
+      let errorMessage = "An unknown error occurred";
+      
+      if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      // Handle specific error cases with more user-friendly messages
+      if (error.message?.includes("invalid login credentials")) {
+        errorMessage = "Invalid email or password. Please try again.";
+      } else if (error.message?.includes("Email already registered")) {
+        errorMessage = "This email is already registered. Please sign in instead.";
+      } else if (error.message?.includes("Database error saving new user")) {
+        errorMessage = "There was an issue creating your account. Please try again with a different username.";
+      }
+      
       toast({
         title: "Authentication error",
-        description: error.message,
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
@@ -168,6 +184,7 @@ const Auth = () => {
                       required
                       className="input-field pl-10"
                       placeholder="••••••••"
+                      minLength={6}
                     />
                   </div>
                 </div>

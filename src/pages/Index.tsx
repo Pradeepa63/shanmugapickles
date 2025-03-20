@@ -7,10 +7,9 @@ import HeroSection from "@/components/home/HeroSection";
 import CategorySection from "@/components/home/CategorySection";
 import ProductsSection from "@/components/home/ProductsSection";
 
-
-
 const Index = () => {
-  const [bestSellers] = useState(getBestSellers(4));
+  // Increase the number of best sellers to show all available ones
+  const [bestSellers] = useState(getBestSellers());
 
   return (
     <div className="min-h-screen flex flex-col">
