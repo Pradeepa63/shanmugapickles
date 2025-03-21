@@ -4,9 +4,19 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Mail, Lock, User, UserCheck, Loader2 } from "lucide-react";
+import { Mail, Lock, User, UserCheck, Loader2, RefreshCw, Google } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const Auth = () => {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -15,6 +25,9 @@ const Auth = () => {
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const [session, setSession] = useState(null);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [resetPasswordEmail, setResetPasswordEmail] = useState("");
+  const [resetPasswordLoading, setResetPasswordLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
   const isMobile = useIsMobile();
@@ -113,9 +126,58 @@ const Auth = () => {
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin + '/auth'
+        }
+      });
+      
+      if (error) throw error;
+
+    } catch (error) {
+      console.error("Google sign in error:", error);
+      toast({
+        title: "Authentication error",
+        description: error.message || "Error signing in with Google",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setResetPasswordLoading(true);
+    
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(resetPasswordEmail, {
+        redirectTo: window.location.origin + '/auth',
+      });
+      
+      if (error) throw error;
+      
+      toast({
+        title: "Password reset email sent",
+        description: "Check your email for a password reset link",
+      });
+      
+      setShowForgotPassword(false);
+    } catch (error) {
+      console.error("Reset password error:", error);
+      toast({
+        title: "Reset password error",
+        description: error.message || "Error resetting password",
+        variant: "destructive",
+      });
+    } finally {
+      setResetPasswordLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
-      
       <main className="flex-grow py-20">
         <div className="container mx-auto px-4">
           <div className="max-w-md mx-auto">
@@ -186,6 +248,18 @@ const Auth = () => {
                       minLength={6}
                     />
                   </div>
+                  
+                  {!isSignUp && (
+                    <div className="text-right">
+                      <button
+                        type="button"
+                        onClick={() => setShowForgotPassword(true)}
+                        className="text-sm text-pickle-600 hover:text-pickle-800"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+                  )}
                 </div>
                 
                 <button
@@ -205,6 +279,30 @@ const Auth = () => {
                   )}
                 </button>
               </form>
+              
+              <div className="mt-4">
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-cream-300"></div>
+                  </div>
+                  <div className="relative flex justify-center text-sm">
+                    <span className="px-2 bg-white text-pickle-600">
+                      Or continue with
+                    </span>
+                  </div>
+                </div>
+                
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    onClick={handleGoogleSignIn}
+                    className="w-full flex items-center justify-center gap-2 bg-white border border-cream-300 px-4 py-2 rounded hover:bg-cream-50 transition-colors"
+                  >
+                    <Google className="h-5 w-5 text-red-500" />
+                    <span className="font-medium">Google</span>
+                  </button>
+                </div>
+              </div>
               
               <div className="mt-6 text-center text-sm">
                 {isSignUp ? (
@@ -234,6 +332,50 @@ const Auth = () => {
         </div>
       </main>
       
+      <Dialog open={showForgotPassword} onOpenChange={setShowForgotPassword}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Reset Password</DialogTitle>
+            <DialogDescription>
+              Enter your email address and we'll send you a link to reset your password.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={handleResetPassword} className="space-y-4 py-4">
+            <div className="space-y-2">
+              <label htmlFor="reset-email" className="block text-sm font-medium">
+                Email Address
+              </label>
+              <Input
+                id="reset-email"
+                type="email"
+                value={resetPasswordEmail}
+                onChange={(e) => setResetPasswordEmail(e.target.value)}
+                required
+                placeholder="your@email.com"
+              />
+            </div>
+            
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowForgotPassword(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={resetPasswordLoading}>
+                {resetPasswordLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                ) : (
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                )}
+                Reset Password
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

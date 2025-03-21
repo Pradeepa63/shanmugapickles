@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Package, Loader2, Plus, Edit, Trash } from "lucide-react";
+import { Package, Loader2, Plus, Edit, Trash, Image as ImageIcon } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -27,6 +27,7 @@ type ProductData = {
   description: string;
   category_id: string;
   created_at: string;
+  image?: string;
 };
 
 type ProductsManagerProps = {
@@ -158,7 +159,8 @@ const ProductsManager = ({ products, categories, loading, fetchProducts }: Produ
                 amount: currentProduct.amount,
                 quantity: currentProduct.quantity,
                 description: currentProduct.description || '',
-                category_id: currentProduct.category_id || ''
+                category_id: currentProduct.category_id || '',
+                image: currentProduct.image || ''
               } : undefined}
               title="Edit Product"
               description="Update the product details."
@@ -177,7 +179,7 @@ const ProductsManager = ({ products, categories, loading, fetchProducts }: Produ
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
+                <TableHead>Product</TableHead>
                 <TableHead>Price</TableHead>
                 <TableHead>Quantity</TableHead>
                 <TableHead>Category</TableHead>
@@ -188,9 +190,19 @@ const ProductsManager = ({ products, categories, loading, fetchProducts }: Produ
               {products.map((product) => (
                 <TableRow key={product.id}>
                   <TableCell>
-                    <div className="flex items-center">
-                      <Package className="h-4 w-4 mr-2 text-pickle-400" />
-                      {product.name}
+                    <div className="flex items-center gap-3">
+                      {product.image ? (
+                        <img 
+                          src={product.image} 
+                          alt={product.name}
+                          className="h-10 w-10 rounded object-cover" 
+                        />
+                      ) : (
+                        <div className="h-10 w-10 flex items-center justify-center bg-cream-100 rounded">
+                          <Package className="h-5 w-5 text-pickle-400" />
+                        </div>
+                      )}
+                      <span>{product.name}</span>
                     </div>
                   </TableCell>
                   <TableCell>₹{product.amount.toFixed(2)}</TableCell>

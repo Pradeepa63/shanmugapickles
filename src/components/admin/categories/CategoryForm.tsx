@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormLabel } from "@/components/ui/form";
+import { Loader2 } from "lucide-react";
+import { useState } from "react";
 
 type CategoryFormProps = {
   onSubmit: (data: any) => Promise<void>;
@@ -34,6 +36,16 @@ const CategoryForm = ({
   submitLabel
 }: CategoryFormProps) => {
   const form = useForm({ defaultValues });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleFormSubmit = async (data) => {
+    setIsSubmitting(true);
+    try {
+      await onSubmit(data);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <>
@@ -43,7 +55,7 @@ const CategoryForm = ({
           {description}
         </DialogDescription>
       </DialogHeader>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(handleFormSubmit)}>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <FormLabel className="text-right">Name</FormLabel>
@@ -66,7 +78,10 @@ const CategoryForm = ({
           <DialogClose asChild>
             <Button type="button" variant="outline">Cancel</Button>
           </DialogClose>
-          <Button type="submit">{submitLabel}</Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting && <Loader2 size={16} className="animate-spin mr-2" />}
+            {submitLabel}
+          </Button>
         </DialogFooter>
       </form>
     </>

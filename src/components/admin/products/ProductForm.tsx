@@ -1,5 +1,6 @@
 
 import { useForm } from "react-hook-form";
+import { useState } from "react";
 import { 
   DialogClose, 
   DialogFooter, 
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormLabel } from "@/components/ui/form";
+import { Image, Loader2, Upload } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -18,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { supabase } from "@/integrations/supabase/client";
 
 type ProductFormProps = {
   onSubmit: (data: any) => Promise<void>;
@@ -28,6 +31,7 @@ type ProductFormProps = {
     quantity: number;
     description: string;
     category_id: string;
+    image?: string;
   };
   title: string;
   description: string;
@@ -42,14 +46,69 @@ const ProductForm = ({
     amount: 0,
     quantity: 0,
     description: '',
-    category_id: ''
+    category_id: '',
+    image: ''
   },
   title,
   description,
   submitLabel
 }: ProductFormProps) => {
   const form = useForm({ defaultValues });
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(defaultValues.image || null);
+  const [isUploading, setIsUploading] = useState(false);
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      
+      // Create a preview URL for the image
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleFormSubmit = async (data) => {
+    let imageUrl = defaultValues.image || null;
+    
+    if (imageFile) {
+      setIsUploading(true);
+      
+      try {
+        // Create a unique filename
+        const fileExt = imageFile.name.split('.').pop();
+        const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
+        const filePath = `product-images/${fileName}`;
+        
+        // Upload the file to Supabase Storage
+        const { error: uploadError, data: uploadData } = await supabase.storage
+          .from('pickles')
+          .upload(filePath, imageFile);
+          
+        if (uploadError) throw uploadError;
+        
+        // Get the public URL for the uploaded image
+        const { data: urlData } = supabase.storage
+          .from('pickles')
+          .getPublicUrl(filePath);
+          
+        imageUrl = urlData.publicUrl;
+      } catch (error) {
+        console.error("Error uploading image:", error);
+        // Continue with form submission even if image upload fails
+      } finally {
+        setIsUploading(false);
+      }
+    }
+    
+    // Add the image URL to the form data
+    await onSubmit({ ...data, image: imageUrl });
+  };
+  
   return (
     <>
       <DialogHeader>
@@ -58,7 +117,7 @@ const ProductForm = ({
           {description}
         </DialogDescription>
       </DialogHeader>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(handleFormSubmit)}>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <FormLabel className="text-right">Name</FormLabel>
@@ -106,6 +165,44 @@ const ProductForm = ({
             </Select>
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
+            <FormLabel className="text-right">Image</FormLabel>
+            <div className="col-span-3">
+              <div className="flex flex-col gap-2">
+                {/* Image preview */}
+                {imagePreview && (
+                  <div className="relative w-32 h-32 bg-cream-100 rounded-md overflow-hidden">
+                    <img 
+                      src={imagePreview} 
+                      alt="Product preview" 
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                
+                {/* File input */}
+                <div className="flex items-center gap-2">
+                  <label 
+                    htmlFor="image-upload" 
+                    className="px-3 py-2 border border-cream-300 rounded-md bg-white hover:bg-cream-50 cursor-pointer flex items-center gap-2 text-sm"
+                  >
+                    <Upload size={16} />
+                    {imageFile ? 'Change Image' : 'Upload Image'}
+                  </label>
+                  <span className="text-sm text-pickle-500">
+                    {imageFile?.name || ''}
+                  </span>
+                  <input
+                    id="image-upload"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleFileChange}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
             <FormLabel className="text-right">Description</FormLabel>
             <Textarea
               id="description"
@@ -118,7 +215,10 @@ const ProductForm = ({
           <DialogClose asChild>
             <Button type="button" variant="outline">Cancel</Button>
           </DialogClose>
-          <Button type="submit">{submitLabel}</Button>
+          <Button type="submit" disabled={isUploading}>
+            {isUploading && <Loader2 size={16} className="animate-spin mr-2" />}
+            {submitLabel}
+          </Button>
         </DialogFooter>
       </form>
     </>
