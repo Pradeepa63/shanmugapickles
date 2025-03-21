@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
@@ -17,23 +17,47 @@ const Products = () => {
   const initialSearch = queryParams.get("search") || "";
   const initialPriceRange = [
     parseInt(queryParams.get("minPrice") || "0"),
-    parseInt(queryParams.get("maxPrice") || "100")
+    parseInt(queryParams.get("maxPrice") || "5000")
   ];
 
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<{id: string, name: string}[]>([
+    { id: "", name: "All Categories" }
+  ]);
   const [category, setCategory] = useState<string>(initialCategory);
   const [priceRange, setPriceRange] = useState<number[]>(initialPriceRange);
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   
-  const categories = [
-    { id: "", name: "All Categories" },
-    { id: "dill", name: "Dill" },
-    { id: "spicy", name: "Spicy" },
-    { id: "sweet", name: "Sweet" },
-  ];
+  // Fetch categories from Supabase
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('categories')
+          .select('id, name')
+          .order('name', { ascending: true });
+          
+        if (error) {
+          console.error("Error fetching categories:", error);
+          return;
+        }
+        
+        if (data && data.length > 0) {
+          setCategories([
+            { id: "", name: "All Categories" },
+            ...data
+          ]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch categories:", err);
+      }
+    };
+    
+    fetchCategories();
+  }, []);
 
   // Fetch products from Supabase
   useEffect(() => {
@@ -45,7 +69,7 @@ const Products = () => {
     try {
       const { data, error } = await supabase
         .from('pickles')
-        .select('*')
+        .select('*, categories(name)')
         .order('created_at', { ascending: false });
         
       if (error) {
@@ -62,7 +86,7 @@ const Products = () => {
           compareAtPrice: undefined,
           image: item.image || "/dili.jpg",
           images: [item.image || "/dili.jpg"],
-          category: "dill", // Default category
+          category: item.categories?.name || "dill",
           shortDescription: item.description || "A delicious pickle",
           description: item.description || "A delicious pickle with amazing flavor",
           ingredients: ["Cucumbers", "Water", "Vinegar", "Salt"],
@@ -103,7 +127,11 @@ const Products = () => {
       let result = [...allProducts];
 
       if (category) {
-        result = result.filter(product => product.category === category);
+        result = result.filter(product => {
+          // Check if the product's category matches the selected category ID
+          const categoryMatch = allProducts.find(p => p.id === product.id)?.category === category;
+          return categoryMatch;
+        });
       }
 
       if (searchQuery) {
@@ -127,7 +155,7 @@ const Products = () => {
       if (category) params.set("category", category);
       if (searchQuery) params.set("search", searchQuery);
       if (priceRange[0] > 0) params.set("minPrice", priceRange[0].toString());
-      if (priceRange[1] < 100) params.set("maxPrice", priceRange[1].toString());
+      if (priceRange[1] < 5000) params.set("maxPrice", priceRange[1].toString());
 
       navigate({ search: params.toString() }, { replace: true });
     }, 300);
@@ -144,9 +172,20 @@ const Products = () => {
     setSearchQuery(event.target.value);
   };
 
+  const handlePriceChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+    const numValue = parseInt(value);
+    
+    if (name === "minPrice") {
+      setPriceRange([numValue, priceRange[1]]);
+    } else if (name === "maxPrice") {
+      setPriceRange([priceRange[0], numValue]);
+    }
+  };
+
   const clearFilters = () => {
     setCategory("");
-    setPriceRange([0, 100]);
+    setPriceRange([0, 5000]);
     setSearchQuery("");
     setMobileFiltersOpen(false);
   };
@@ -181,6 +220,35 @@ const Products = () => {
           ))}
         </div>
       </div>
+
+      <div>
+        <h3 className="font-medium text-pickle-800 mb-3">Price Range</h3>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="text-sm text-pickle-600">Min Price</label>
+            <input
+              type="number"
+              name="minPrice"
+              value={priceRange[0]}
+              onChange={handlePriceChange}
+              min="0"
+              max={priceRange[1]}
+              className="w-full mt-1 px-3 py-2 border border-cream-300 rounded-md focus:outline-none focus:ring-2 focus:ring-pickle-500"
+            />
+          </div>
+          <div>
+            <label className="text-sm text-pickle-600">Max Price</label>
+            <input
+              type="number"
+              name="maxPrice"
+              value={priceRange[1]}
+              onChange={handlePriceChange}
+              min={priceRange[0]}
+              className="w-full mt-1 px-3 py-2 border border-cream-300 rounded-md focus:outline-none focus:ring-2 focus:ring-pickle-500"
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 
@@ -207,21 +275,48 @@ const Products = () => {
             </button>
           </div>
 
+          {mobileFiltersOpen && (
+            <div className="fixed inset-0 z-50 bg-black/50 flex justify-end">
+              <div className="bg-white w-4/5 h-full p-6 overflow-y-auto">
+                <div className="flex justify-between items-center mb-6">
+                  <h2 className="text-lg font-medium text-pickle-800">Filters</h2>
+                  <button
+                    onClick={() => setMobileFiltersOpen(false)}
+                    className="text-pickle-600"
+                  >
+                    <X size={24} />
+                  </button>
+                </div>
+                {renderFilters()}
+                <div className="mt-8 pt-6 border-t border-cream-200">
+                  <button
+                    onClick={clearFilters}
+                    className="w-full py-2 text-center text-white bg-pickle-600 rounded-md hover:bg-pickle-700 transition-colors"
+                  >
+                    Clear All Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-col lg:flex-row gap-8">
             <div className="hidden lg:block w-64 flex-shrink-0">
               {renderFilters()}
+              <div className="mt-8 pt-6 border-t border-cream-200">
+                <button
+                  onClick={clearFilters}
+                  className="w-full py-2 text-center text-white bg-pickle-600 rounded-md hover:bg-pickle-700 transition-colors"
+                >
+                  Clear All Filters
+                </button>
+              </div>
             </div>
 
             <div className="flex-grow">
               {isLoading ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {[...Array(6)].map((_, index) => (
-                    <div key={index} className="animate-pulse">
-                      <div className="bg-cream-200 rounded-lg aspect-[3/4] mb-4"></div>
-                      <div className="h-4 bg-cream-200 rounded w-3/4 mb-2"></div>
-                      <div className="h-4 bg-cream-200 rounded w-1/2"></div>
-                    </div>
-                  ))}
+                <div className="flex justify-center items-center py-12">
+                  <Loader2 className="h-12 w-12 animate-spin text-pickle-500" />
                 </div>
               ) : filteredProducts.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">

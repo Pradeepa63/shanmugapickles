@@ -1,58 +1,280 @@
 
-import Footer from "@/components/layout/Footer";
-import Header from "@/components/layout/Header";
-import { useCartContext } from "@/context/CartContext";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useCartContext } from "@/context/CartContext";
+import { useUser } from "@/context/UserContext";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
 import CartSummary from "@/components/cart/CartSummary";
+import { 
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage 
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+
+// Define form types
+interface CheckoutFormData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  paymentMethod: string;
+}
+
+// Declare Razorpay global interface
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
 
 const Checkout = () => {
   const { cart, clearCart } = useCartContext();
+  const { user } = useUser();
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+  const [isLoading, setIsLoading] = useState(true);
+  const [razorpayScriptLoaded, setRazorpayScriptLoaded] = useState(false);
+  const [generatedOrderId, setGeneratedOrderId] = useState<string | null>(null);
 
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    address: "",
-    city: "",
-    state: "",
-    zipCode: "",
-    paymentMethod: "card"
+  // Initialize form
+  const form = useForm<CheckoutFormData>({
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      address: "",
+      city: "",
+      state: "",
+      zipCode: "",
+      paymentMethod: "razorpay"
+    }
   });
 
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  // Load Razorpay script
+  useEffect(() => {
+    if (!razorpayScriptLoaded) {
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      script.onload = () => {
+        setRazorpayScriptLoaded(true);
+        setIsLoading(false);
+      };
+      document.body.appendChild(script);
+    } else {
+      setIsLoading(false);
+    }
     
+    // Prefill form with user data if available
+    if (user) {
+      const fetchUserProfile = async () => {
+        try {
+          const { data, error } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', user.id)
+            .single();
+            
+          if (error) throw error;
+          
+          if (data) {
+            form.setValue('email', user.email || '');
+            form.setValue('firstName', data.first_name || '');
+            form.setValue('lastName', data.last_name || '');
+          }
+        } catch (error) {
+          console.error('Error fetching user profile:', error);
+        }
+      };
+      
+      fetchUserProfile();
+    }
+  }, [user, form, razorpayScriptLoaded]);
+
+  // Calculate totals
+  const subtotal = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+  
+  const shippingEstimate = subtotal > 50 ? 0 : 5.99;
+  const taxEstimate = subtotal * 0.08; // 8% tax rate
+  const orderTotal = subtotal + shippingEstimate + taxEstimate;
+
+  // Handle form submission
+  const onSubmit = async (data: CheckoutFormData) => {
     if (cart.length === 0) {
       toast.error("Your cart is empty");
       return;
     }
     
+    if (!user) {
+      toast.error("Please login to complete your purchase");
+      navigate("/auth");
+      return;
+    }
+    
     setIsSubmitting(true);
     
-   
-    setTimeout(() => {
-      toast.success("Order placed successfully!");
-      clearCart();
-      navigate("/");
+    try {
+      // Create order in database
+      const { data: orderData, error: orderError } = await supabase
+        .from('orders')
+        .insert({
+          user_id: user.id,
+          first_name: data.firstName,
+          last_name: data.lastName,
+          email: data.email,
+          phone: data.phone,
+          address: data.address,
+          city: data.city,
+          state: data.state,
+          zip_code: data.zipCode,
+          payment_method: data.paymentMethod,
+          order_total: orderTotal,
+          status: 'pending'
+        })
+        .select()
+        .single();
+        
+      if (orderError) throw orderError;
+      
+      setGeneratedOrderId(orderData.id);
+      
+      // Create order items
+      const orderItems = cart.map(item => ({
+        order_id: orderData.id,
+        product_id: item.id,
+        quantity: item.quantity,
+        price: item.price
+      }));
+      
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .insert(orderItems);
+        
+      if (itemsError) throw itemsError;
+      
+      // Process payment based on payment method
+      if (data.paymentMethod === 'razorpay') {
+        await handleRazorpayPayment(orderData.id);
+      } else {
+        // For COD or other payment methods
+        toast.success("Order placed successfully!");
+        clearCart();
+        navigate("/");
+      }
+    } catch (error) {
+      console.error('Error creating order:', error);
+      toast.error("Failed to place order. Please try again.");
+    } finally {
       setIsSubmitting(false);
-    }, 900);
+    }
   };
+
+  const handleRazorpayPayment = async (orderId: string) => {
+    if (!razorpayScriptLoaded) {
+      toast.error("Payment system is loading. Please try again.");
+      return;
+    }
+    
+    try {
+      // Create Razorpay order
+      const response = await fetch('/api/create-razorpay-order', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: orderTotal,
+          currency: 'INR',
+          receipt: orderId
+        }),
+      });
+      
+      const razorpayData = await response.json();
+      
+      if (!response.ok) throw new Error(razorpayData.error || 'Failed to create payment');
+      
+      // Open Razorpay checkout
+      const options = {
+        key: razorpayData.key,
+        amount: razorpayData.amount,
+        currency: razorpayData.currency,
+        name: 'Pickle Store',
+        description: 'Payment for your order',
+        order_id: razorpayData.id,
+        handler: async function (response: any) {
+          try {
+            // Verify payment
+            const verifyResponse = await fetch('/api/verify-razorpay-payment', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature,
+                order_id: orderId
+              }),
+            });
+            
+            const verifyData = await verifyResponse.json();
+            
+            if (!verifyResponse.ok) throw new Error(verifyData.error || 'Payment verification failed');
+            
+            toast.success("Payment successful! Order placed.");
+            clearCart();
+            navigate("/");
+          } catch (error) {
+            console.error('Payment verification error:', error);
+            toast.error("Payment verification failed. Please contact support.");
+          }
+        },
+        prefill: {
+          name: `${form.getValues('firstName')} ${form.getValues('lastName')}`,
+          email: form.getValues('email'),
+          contact: form.getValues('phone')
+        },
+        theme: {
+          color: '#4B6F38'
+        }
+      };
+      
+      const razorpay = new window.Razorpay(options);
+      razorpay.open();
+    } catch (error) {
+      console.error('Razorpay error:', error);
+      toast.error("Payment initialization failed. Please try again.");
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-grow flex items-center justify-center">
+          <Loader2 className="h-12 w-12 animate-spin text-pickle-500" />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -77,201 +299,179 @@ const Checkout = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-    
               <div className="lg:col-span-2">
-                <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-sm p-6">
-                 
-                  <div className="mb-8">
-                    <h2 className="font-display text-xl font-medium text-pickle-800 mb-4">
-                      Contact Information
-                    </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="firstName" className="block text-pickle-700 mb-1">
-                          First Name*
-                        </label>
-                        <input
-                          type="text"
-                          id="firstName"
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="bg-white rounded-lg shadow-sm p-6">
+                    <div className="mb-8">
+                      <h2 className="font-display text-xl font-medium text-pickle-800 mb-4">
+                        Contact Information
+                      </h2>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
                           name="firstName"
-                          value={formData.firstName}
-                          onChange={handleChange}
-                          required
-                          className="w-full p-2 border border-cream-300 rounded-md focus:outline-none focus:ring-2 focus:ring-pickle-500"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>First Name*</FormLabel>
+                              <FormControl>
+                                <Input {...field} required />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
-                      </div>
-                      <div>
-                        <label htmlFor="lastName" className="block text-pickle-700 mb-1">
-                          Last Name*
-                        </label>
-                        <input
-                          type="text"
-                          id="lastName"
+                        <FormField
+                          control={form.control}
                           name="lastName"
-                          value={formData.lastName}
-                          onChange={handleChange}
-                          required
-                          className="w-full p-2 border border-cream-300 rounded-md focus:outline-none focus:ring-2 focus:ring-pickle-500"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Last Name*</FormLabel>
+                              <FormControl>
+                                <Input {...field} required />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
-                      </div>
-                      <div>
-                        <label htmlFor="email" className="block text-pickle-700 mb-1">
-                          Email*
-                        </label>
-                        <input
-                          type="email"
-                          id="email"
+                        <FormField
+                          control={form.control}
                           name="email"
-                          value={formData.email}
-                          onChange={handleChange}
-                          required
-                          className="w-full p-2 border border-cream-300 rounded-md focus:outline-none focus:ring-2 focus:ring-pickle-500"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Email*</FormLabel>
+                              <FormControl>
+                                <Input type="email" {...field} required />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
-                      </div>
-                      <div>
-                        <label htmlFor="phone" className="block text-pickle-700 mb-1">
-                          Phone Number*
-                        </label>
-                        <input
-                          type="tel"
-                          id="phone"
+                        <FormField
+                          control={form.control}
                           name="phone"
-                          value={formData.phone}
-                          onChange={handleChange}
-                          required
-                          className="w-full p-2 border border-cream-300 rounded-md focus:outline-none focus:ring-2 focus:ring-pickle-500"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Phone Number*</FormLabel>
+                              <FormControl>
+                                <Input type="tel" {...field} required />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
                       </div>
                     </div>
-                  </div>
-                  
-                
-                  <div className="mb-8">
-                    <h2 className="font-display text-xl font-medium text-pickle-800 mb-4">
-                      Shipping Address
-                    </h2>
-                    <div className="grid grid-cols-1 gap-4">
-                      <div>
-                        <label htmlFor="address" className="block text-pickle-700 mb-1">
-                          Address*
-                        </label>
-                        <input
-                          type="text"
-                          id="address"
+                    
+                    <div className="mb-8">
+                      <h2 className="font-display text-xl font-medium text-pickle-800 mb-4">
+                        Shipping Address
+                      </h2>
+                      <div className="grid grid-cols-1 gap-4">
+                        <FormField
+                          control={form.control}
                           name="address"
-                          value={formData.address}
-                          onChange={handleChange}
-                          required
-                          className="w-full p-2 border border-cream-300 rounded-md focus:outline-none focus:ring-2 focus:ring-pickle-500"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Address*</FormLabel>
+                              <FormControl>
+                                <Input {...field} required />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
-                          <label htmlFor="city" className="block text-pickle-700 mb-1">
-                            City*
-                          </label>
-                          <input
-                            type="text"
-                            id="city"
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <FormField
+                            control={form.control}
                             name="city"
-                            value={formData.city}
-                            onChange={handleChange}
-                            required
-                            className="w-full p-2 border border-cream-300 rounded-md focus:outline-none focus:ring-2 focus:ring-pickle-500"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>City*</FormLabel>
+                                <FormControl>
+                                  <Input {...field} required />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
                           />
-                        </div>
-                        <div>
-                          <label htmlFor="state" className="block text-pickle-700 mb-1">
-                            State*
-                          </label>
-                          <input
-                            type="text"
-                            id="state"
+                          <FormField
+                            control={form.control}
                             name="state"
-                            value={formData.state}
-                            onChange={handleChange}
-                            required
-                            className="w-full p-2 border border-cream-300 rounded-md focus:outline-none focus:ring-2 focus:ring-pickle-500"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>State*</FormLabel>
+                                <FormControl>
+                                  <Input {...field} required />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
                           />
-                        </div>
-                        <div>
-                          <label htmlFor="zipCode" className="block text-pickle-700 mb-1">
-                            ZIP Code*
-                          </label>
-                          <input
-                            type="text"
-                            id="zipCode"
+                          <FormField
+                            control={form.control}
                             name="zipCode"
-                            value={formData.zipCode}
-                            onChange={handleChange}
-                            required
-                            className="w-full p-2 border border-cream-300 rounded-md focus:outline-none focus:ring-2 focus:ring-pickle-500"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>ZIP Code*</FormLabel>
+                                <FormControl>
+                                  <Input {...field} required />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
                           />
                         </div>
                       </div>
                     </div>
-                  </div>
-                 
-                  <div className="mb-8">
-                    <h2 className="font-display text-xl font-medium text-pickle-800 mb-4">
-                      Payment Method
-                    </h2>
-                    <div className="space-y-3">
-                      <label className="flex items-center p-3 border border-cream-300 rounded-md cursor-pointer">
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          value="card"
-                          checked={formData.paymentMethod === "card"}
-                          onChange={handleChange}
-                          className="mr-2"
-                        />
-                        <span className="text-pickle-800">Credit/Debit Card</span>
-                      </label>
-                      <label className="flex items-center p-3 border border-cream-300 rounded-md cursor-pointer">
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          value="paypal"
-                          checked={formData.paymentMethod === "paypal"}
-                          onChange={handleChange}
-                          className="mr-2"
-                        />
-                        <span className="text-pickle-800">PayPal</span>
-                      </label>
-                      <label className="flex items-center p-3 border border-cream-300 rounded-md cursor-pointer">
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          value="cod"
-                          checked={formData.paymentMethod === "cod"}
-                          onChange={handleChange}
-                          className="mr-2"
-                        />
-                        <span className="text-pickle-800">Cash on Delivery</span>
-                      </label>
+                    
+                    <div className="mb-8">
+                      <h2 className="font-display text-xl font-medium text-pickle-800 mb-4">
+                        Payment Method
+                      </h2>
+                      <div className="space-y-3">
+                        <label className="flex items-center p-3 border border-cream-300 rounded-md cursor-pointer">
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            value="razorpay"
+                            checked={form.watch('paymentMethod') === "razorpay"}
+                            onChange={() => form.setValue('paymentMethod', 'razorpay')}
+                            className="mr-2"
+                          />
+                          <span className="text-pickle-800">Razorpay (Credit/Debit Card, UPI, Netbanking)</span>
+                        </label>
+                        <label className="flex items-center p-3 border border-cream-300 rounded-md cursor-pointer">
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            value="cod"
+                            checked={form.watch('paymentMethod') === "cod"}
+                            onChange={() => form.setValue('paymentMethod', 'cod')}
+                            className="mr-2"
+                          />
+                          <span className="text-pickle-800">Cash on Delivery</span>
+                        </label>
+                      </div>
                     </div>
-                  </div>
-                  
-           
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full btn-primary flex items-center justify-center"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                        Processing...
-                      </>
-                    ) : (
-                      "Complete Order"
-                    )}
-                  </button>
-                </form>
+                    
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full btn-primary flex items-center justify-center"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                          Processing...
+                        </>
+                      ) : (
+                        "Complete Order"
+                      )}
+                    </button>
+                  </form>
+                </Form>
               </div>
               
-       
               <div>
                 <CartSummary showCheckoutButton={false} />
               </div>
