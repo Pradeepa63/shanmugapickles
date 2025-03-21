@@ -10,17 +10,13 @@ type User = {
 type UserProfile = {
   id: string;
   username: string;
+  is_admin: boolean;
   avatar_url: string | null;
-} | null;
-
-type UserRole = {
-  role: 'user' | 'admin';
 } | null;
 
 type UserContextType = {
   user: User;
   profile: UserProfile;
-  role: UserRole;
   isAdmin: boolean;
   isLoading: boolean;
   signOut: () => Promise<void>;
@@ -32,7 +28,6 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User>(null);
   const [profile, setProfile] = useState<UserProfile>(null);
-  const [role, setRole] = useState<UserRole>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -43,7 +38,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         setUser(data.session?.user || null);
         
         if (data.session?.user) {
-          await fetchUserData(data.session.user.id);
+          await fetchUserProfile(data.session.user.id);
         }
       } catch (error) {
         console.error("Error loading user:", error);
@@ -60,10 +55,9 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         setUser(session?.user || null);
         
         if (session?.user) {
-          await fetchUserData(session.user.id);
+          await fetchUserProfile(session.user.id);
         } else {
           setProfile(null);
-          setRole(null);
         }
       }
     );
@@ -71,7 +65,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const fetchUserData = async (userId: string) => {
+  const fetchUserProfile = async (userId: string) => {
     setIsLoading(true);
 
     try {
@@ -84,16 +78,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
       if (profileError) throw profileError;
       setProfile(profileData);
-
-      // Get role
-      const { data: roleData, error: roleError } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId)
-        .single();
-        
-      if (roleError) throw roleError;
-      setRole(roleData);
     } catch (error) {
       console.error("Error fetching user data:", error);
     } finally {
@@ -103,7 +87,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
   const refreshProfile = async () => {
     if (user) {
-      await fetchUserData(user.id);
+      await fetchUserProfile(user.id);
     }
   };
 
@@ -116,8 +100,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       value={{
         user,
         profile,
-        role,
-        isAdmin: role?.role === 'admin',
+        isAdmin: profile?.is_admin || false,
         isLoading,
         signOut,
         refreshProfile,

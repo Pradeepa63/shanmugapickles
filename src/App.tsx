@@ -42,10 +42,10 @@ const App = () => (
               <Route path="/cart" element={<Cart />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
-              {/* <Route path="/shipping" element={<Shipping />} />
+              <Route path="/shipping" element={<Shipping />} />
               <Route path="/faqs" element={<FAQs />} />
               <Route path="/terms" element={<Terms />} />
-              <Route path="/privacy" element={<Privacy />} /> */}
+              <Route path="/privacy" element={<Privacy />} />
               <Route 
                 path="/checkout" 
                 element={
