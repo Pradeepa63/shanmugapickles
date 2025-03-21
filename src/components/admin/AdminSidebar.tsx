@@ -1,12 +1,12 @@
-
 import { 
   LayoutDashboard, 
   User, 
   Package, 
   Tag, 
   ShoppingCart, 
-  Settings
+  LogOut 
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 type AdminSidebarProps = {
   activeTab: string;
@@ -14,6 +14,8 @@ type AdminSidebarProps = {
 };
 
 const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
+  const navigate = useNavigate();
+
   return (
     <aside className="w-full md:w-64 bg-white rounded-lg shadow-md p-6">
       <h2 className="text-xl font-semibold text-pickle-800 mb-6">Admin Panel</h2>
@@ -73,16 +75,14 @@ const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
           <ShoppingCart size={18} />
           <span>Orders</span>
         </button>
+
+        {/* Logout Button */}
         <button 
-          onClick={() => setActiveTab("settings")}
-          className={`w-full flex items-center space-x-3 px-4 py-3 rounded-md transition-colors ${
-            activeTab === "settings" 
-              ? "bg-pickle-100 text-pickle-800" 
-              : "hover:bg-cream-100 text-pickle-600"
-          }`}
+          onClick={() => navigate("/auth")}
+          className="w-full flex items-center space-x-3 px-4 py-3 rounded-md bg-red-500 text-white hover:bg-red-600 transition-colors"
         >
-          <Settings size={18} />
-          <span>Settings</span>
+          <LogOut size={18} />
+          <span>Logout</span>
         </button>
       </nav>
     </aside>

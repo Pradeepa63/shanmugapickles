@@ -121,7 +121,7 @@ const Contact = () => {
                     <Phone className="h-5 w-5 text-pickle-600 mt-1 mr-3" />
                     <div>
                       <h3 className="font-medium text-pickle-700">Phone</h3>
-                      <p className="text-pickle-600">(91) 6383786437</p>
+                      <p className="text-pickle-600">+91 6383786437</p>
                     </div>
                   </div>
                   
