@@ -93,8 +93,6 @@ const Checkout = () => {
           
           if (data) {
             form.setValue('email', user.email || '');
-            form.setValue('firstName', data.first_name || '');
-            form.setValue('lastName', data.last_name || '');
           }
         } catch (error) {
           console.error('Error fetching user profile:', error);
@@ -247,7 +245,6 @@ const Checkout = () => {
           }
         },
         prefill: {
-          name: `${form.getValues('firstName')} ${form.getValues('lastName')}`,
           email: form.getValues('email'),
           contact: form.getValues('phone')
         },
