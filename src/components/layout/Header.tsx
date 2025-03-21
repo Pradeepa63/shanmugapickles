@@ -160,14 +160,7 @@ const Header = () => {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  {isAdmin && (
-                    <DropdownMenuItem asChild>
-                      <Link to="/admin" className="cursor-pointer">
-                        <ShieldCheck className="mr-2 h-4 w-4" />
-                        <span>Admin Dashboard</span>
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
+                 
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
                     <LogOut className="mr-2 h-4 w-4" />
@@ -277,15 +270,7 @@ const Header = () => {
                     </div>
                   </div>
                   <div className="space-y-3">
-                    {isAdmin && (
-                      <Link
-                        to="/admin"
-                        className="flex items-center text-accent py-2"
-                      >
-                        <ShieldCheck size={20} className="mr-2" />
-                        <span>Admin Dashboard</span>
-                      </Link>
-                    )}
+                   
                     <button
                       onClick={handleSignOut}
                       className="flex items-center text-pickle-600 py-2"
