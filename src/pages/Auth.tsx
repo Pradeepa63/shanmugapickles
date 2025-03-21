@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -139,9 +140,9 @@ const Auth = () => {
         throw new Error("Invalid reset link.");
       }
 
+      // Fix: Update the user's password correctly without using access_token property
       const { error } = await supabase.auth.updateUser({
         password: password,
-        access_token: token,
       });
 
       if (error) {

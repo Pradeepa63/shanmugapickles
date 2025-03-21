@@ -3,13 +3,13 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
-import { getBestSellers } from "../data/products";
+import { getBestSellers, Product } from "../data/products";
 import HeroSection from "@/components/home/HeroSection";
 import CategorySection from "@/components/home/CategorySection";
 import ProductsSection from "@/components/home/ProductsSection";
 
 const Index = () => {
-  const [bestSellers, setBestSellers] = useState(getBestSellers());
+  const [bestSellers, setBestSellers] = useState<Product[]>(getBestSellers());
   const [isLoading, setIsLoading] = useState(false);
   
   useEffect(() => {
@@ -30,17 +30,34 @@ const Index = () => {
       }
       
       if (data && data.length > 0) {
-        // Transform Supabase data to match product format
-        const transformedProducts = data.map(item => ({
+        // Transform Supabase data to match the complete Product type
+        const transformedProducts: Product[] = data.map(item => ({
           id: item.id,
           name: item.name,
-          description: item.description || "",
           price: item.amount,
-          category: "dill", // Default category if not specified
+          compareAtPrice: undefined,
           image: item.image || "/dili.jpg",
+          images: [item.image || "/dili.jpg"],
+          category: "dill", // Default category
+          shortDescription: item.description || "A delicious pickle",
+          description: item.description || "A delicious pickle with amazing flavor",
+          ingredients: ["Cucumbers", "Water", "Vinegar", "Salt"],
+          nutritionalInfo: {
+            servingSize: "1 pickle (35g)",
+            calories: 15,
+            fat: 0,
+            carbs: 3,
+            protein: 0,
+            sodium: 380
+          },
+          reviews: {
+            average: 4.5,
+            count: 0
+          },
           tags: [],
-          featured: true,
-          inStock: item.quantity > 0
+          isNewArrival: false,
+          isBestSeller: true,
+          isOnSale: false
         }));
         
         setBestSellers(transformedProducts);
