@@ -3,8 +3,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/context/UserContext";
 import { useToast } from "@/hooks/use-toast";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+
 
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import Dashboard from "@/components/admin/dashboard/Dashboard";
@@ -61,13 +60,13 @@ const Admin = () => {
   const { isAdmin, user } = useUser();
   const { toast } = useToast();
 
-  // Log user and admin status to debug
+  
   useEffect(() => {
     console.log("Admin page - User:", user);
     console.log("Admin page - Is admin:", isAdmin);
   }, [user, isAdmin]);
 
-  // Fix: Load data when component mounts
+ 
   useEffect(() => {
     if (!user) return;
     
@@ -99,10 +98,10 @@ const Admin = () => {
         
       if (error) throw error;
       
-      // Map the data to include email (mocked in this case)
+  
       const mappedData = data.map(user => ({
         ...user,
-        email: `${user.username}@example.com` // Mocked email
+        email: `${user.username}@example.com` 
       }));
       
       setUsers(mappedData);
@@ -168,7 +167,7 @@ const Admin = () => {
     try {
       setLoading(prev => ({ ...prev, orders: true }));
       
-      // Mocked orders data since we don't have a real orders table yet
+  
       setTimeout(() => {
         setOrders([
           { 
@@ -209,21 +208,21 @@ const Admin = () => {
   if (!isAdmin) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Header />
+ 
         <main className="flex-grow py-20">
           <div className="container mx-auto px-4 text-center">
             <h1 className="heading-lg text-pickle-800 mb-4">Access Denied</h1>
             <p className="text-pickle-600">You do not have permission to view this page.</p>
           </div>
         </main>
-        <Footer />
+   
       </div>
     );
   }
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header />
+  
       
       <main className="flex-grow py-10">
         <div className="container mx-auto px-4">
@@ -281,7 +280,7 @@ const Admin = () => {
         </div>
       </main>
       
-      <Footer />
+  
     </div>
   );
 };
