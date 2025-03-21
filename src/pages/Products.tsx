@@ -1,10 +1,12 @@
+
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { SlidersHorizontal, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
 import ProductCard from "../components/ui/ProductCard";
-import { Product, products } from "../data/products";
+import { Product } from "../data/products";
 
 const Products = () => {
   const location = useLocation();
@@ -18,7 +20,8 @@ const Products = () => {
     parseInt(queryParams.get("maxPrice") || "100")
   ];
 
-  const [filteredProducts, setFilteredProducts] = useState<Product[]>(products);
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [category, setCategory] = useState<string>(initialCategory);
   const [priceRange, setPriceRange] = useState<number[]>(initialPriceRange);
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
@@ -32,11 +35,72 @@ const Products = () => {
     { id: "sweet", name: "Sweet" },
   ];
 
+  // Fetch products from Supabase
   useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = async () => {
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('pickles')
+        .select('*')
+        .order('created_at', { ascending: false });
+        
+      if (error) {
+        console.error("Error fetching products:", error);
+        return;
+      }
+      
+      if (data && data.length > 0) {
+        // Transform Supabase data to match the Product type
+        const transformedProducts: Product[] = data.map(item => ({
+          id: item.id,
+          name: item.name,
+          price: item.amount,
+          compareAtPrice: undefined,
+          image: item.image || "/dili.jpg",
+          images: [item.image || "/dili.jpg"],
+          category: "dill", // Default category
+          shortDescription: item.description || "A delicious pickle",
+          description: item.description || "A delicious pickle with amazing flavor",
+          ingredients: ["Cucumbers", "Water", "Vinegar", "Salt"],
+          nutritionalInfo: {
+            servingSize: "1 pickle (35g)",
+            calories: 15,
+            fat: 0,
+            carbs: 3,
+            protein: 0,
+            sodium: 380
+          },
+          reviews: {
+            average: 4.5,
+            count: 0
+          },
+          tags: [],
+          isNewArrival: false,
+          isBestSeller: true,
+          isOnSale: false
+        }));
+        
+        setAllProducts(transformedProducts);
+      }
+    } catch (err) {
+      console.error("Failed to fetch products:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Filter products based on search, category, and price
+  useEffect(() => {
+    if (allProducts.length === 0) return;
+    
     setIsLoading(true);
 
     const loadingTimeout = setTimeout(() => {
-      let result = [...products];
+      let result = [...allProducts];
 
       if (category) {
         result = result.filter(product => product.category === category);
@@ -69,7 +133,7 @@ const Products = () => {
     }, 300);
 
     return () => clearTimeout(loadingTimeout);
-  }, [category, priceRange, searchQuery, navigate]);
+  }, [category, priceRange, searchQuery, allProducts, navigate]);
 
   const handleCategoryChange = (value: string) => {
     setCategory(value);

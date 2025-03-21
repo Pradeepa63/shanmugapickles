@@ -133,13 +133,6 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      const urlParams = new URLSearchParams(window.location.search);
-      const token = urlParams.get("access_token");
-
-      if (!token) {
-        throw new Error("Invalid reset link.");
-      }
-
       // Fix: Update the user's password correctly without using access_token property
       const { error } = await supabase.auth.updateUser({
         password: password,

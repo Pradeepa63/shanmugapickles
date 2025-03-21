@@ -48,13 +48,18 @@ const Header = () => {
     setSearchOpen(false);
   }, [location.pathname]);
 
+  // Log user and admin status to help debug
+  useEffect(() => {
+    console.log("User profile:", profile);
+    console.log("Is admin:", isAdmin);
+  }, [profile, isAdmin]);
+
   const navLinks = [
     { to: "/", label: "Home" },
     { to: "/products", label: "Shop" },
     { to: "/about", label: "About" },
     { to: "/contact", label: "Contact" },
   ];
-
 
   const adminLinks = [
     { to: "/admin", label: "Admin Dashboard" },
@@ -155,8 +160,6 @@ const Header = () => {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                  </DropdownMenuItem>
                   {isAdmin && (
                     <DropdownMenuItem asChild>
                       <Link to="/admin" className="cursor-pointer">
@@ -274,6 +277,15 @@ const Header = () => {
                     </div>
                   </div>
                   <div className="space-y-3">
+                    {isAdmin && (
+                      <Link
+                        to="/admin"
+                        className="flex items-center text-accent py-2"
+                      >
+                        <ShieldCheck size={20} className="mr-2" />
+                        <span>Admin Dashboard</span>
+                      </Link>
+                    )}
                     <button
                       onClick={handleSignOut}
                       className="flex items-center text-pickle-600 py-2"

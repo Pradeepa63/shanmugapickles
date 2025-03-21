@@ -61,23 +61,33 @@ const Admin = () => {
   const { isAdmin, user } = useUser();
   const { toast } = useToast();
 
-  // Fix: Only fetch data when the user is authenticated and is an admin
+  // Log user and admin status to debug
   useEffect(() => {
-    if (!user || !isAdmin) return;
+    console.log("Admin page - User:", user);
+    console.log("Admin page - Is admin:", isAdmin);
+  }, [user, isAdmin]);
+
+  // Fix: Load data when component mounts
+  useEffect(() => {
+    if (!user) return;
     
-    if (activeTab === "users" || activeTab === "dashboard") {
-      fetchUsers();
-    }
-    if (activeTab === "products" || activeTab === "dashboard") {
-      fetchProducts();
-    }
-    if (activeTab === "categories" || activeTab === "dashboard") {
-      fetchCategories();
-    }
-    if (activeTab === "orders" || activeTab === "dashboard") {
-      fetchOrders();
-    }
-  }, [activeTab, user, isAdmin]);
+    const loadData = async () => {
+      if (activeTab === "users" || activeTab === "dashboard") {
+        await fetchUsers();
+      }
+      if (activeTab === "products" || activeTab === "dashboard") {
+        await fetchProducts();
+      }
+      if (activeTab === "categories" || activeTab === "dashboard") {
+        await fetchCategories();
+      }
+      if (activeTab === "orders" || activeTab === "dashboard") {
+        await fetchOrders();
+      }
+    };
+    
+    loadData();
+  }, [activeTab, user]);
 
   const fetchUsers = async () => {
     try {
