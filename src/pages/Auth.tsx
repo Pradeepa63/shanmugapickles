@@ -1,124 +1,55 @@
-
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { Mail, Lock, User, UserCheck, Loader2, RefreshCw, Google } from "lucide-react";
+import { useUser } from "@/context/UserContext";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Mail, Lock, User, KeyRound } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AlertCircle } from "lucide-react";
 
 const Auth = () => {
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [type, setType] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
-  const [session, setSession] = useState(null);
-  const [showForgotPassword, setShowForgotPassword] = useState(false);
-  const [resetPasswordEmail, setResetPasswordEmail] = useState("");
-  const [resetPasswordLoading, setResetPasswordLoading] = useState(false);
-  const navigate = useNavigate();
+  const [resetEmailSent, setResetEmailSent] = useState(false);
   const { toast } = useToast();
-  const isMobile = useIsMobile();
+  const { refreshProfile } = useUser();
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const checkSession = async () => {
-      const { data } = await supabase.auth.getSession();
-      setSession(data.session);
-      
-      if (data.session) {
-        navigate("/");
-      }
-    };
-    
-    checkSession();
-    
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setSession(session);
-        if (session) {
-          navigate("/");
-        }
-      }
-    );
-
-    return () => subscription.unsubscribe();
-  }, [navigate]);
-
-  const handleAuth = async (e) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    
+
     try {
-      if (isSignUp) {
-        // Sign up
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              username,
-            },
-          },
-        });
-        
-        if (error) throw error;
-        
-        if (data.user) {
-          toast({
-            title: "Account created!",
-            description: "Please check your email to verify your account",
-          });
-        }
-      } else {
-        // Sign in
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-        
-        if (error) throw error;
-        
-        if (data.user) {
-          toast({
-            title: "Welcome back!",
-            description: "You have successfully signed in",
-          });
-          navigate("/");
-        }
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        throw new Error(error.message);
       }
-    } catch (error) {
-      console.error("Auth error:", error);
-      
-      let errorMessage = "An unknown error occurred";
-      
-      if (error.message) {
-        errorMessage = error.message;
-      }
-      
-      // Handle specific error cases with more user-friendly messages
-      if (error.message?.includes("invalid login credentials")) {
-        errorMessage = "Invalid email or password. Please try again.";
-      } else if (error.message?.includes("Email already registered")) {
-        errorMessage = "This email is already registered. Please sign in instead.";
-      } else if (error.message?.includes("Database error saving new user")) {
-        errorMessage = "There was an issue creating your account. Please try again with a different username.";
-      }
-      
+
       toast({
-        title: "Authentication error",
-        description: errorMessage,
+        title: "Login successful",
+        description: "You have successfully logged in.",
+      });
+
+      await refreshProfile();
+      navigate("/");
+    } catch (error: any) {
+      toast({
+        title: "Login failed",
+        description: error.message,
         variant: "destructive",
       });
     } finally {
@@ -126,256 +57,278 @@ const Auth = () => {
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: window.location.origin + '/auth'
-        }
-      });
-      
-      if (error) throw error;
-
-    } catch (error) {
-      console.error("Google sign in error:", error);
-      toast({
-        title: "Authentication error",
-        description: error.message || "Error signing in with Google",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleResetPassword = async (e) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    setResetPasswordLoading(true);
-    
+    setLoading(true);
+
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(resetPasswordEmail, {
-        redirectTo: window.location.origin + '/auth',
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            username,
+          },
+        },
       });
-      
-      if (error) throw error;
-      
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      if (data.user) {
+        await supabase
+          .from("profiles")
+          .insert([{ id: data.user.id, username: username, email: email }]);
+      }
+
       toast({
-        title: "Password reset email sent",
-        description: "Check your email for a password reset link",
+        title: "Registration successful",
+        description: "Please check your email to verify your account.",
       });
-      
-      setShowForgotPassword(false);
-    } catch (error) {
-      console.error("Reset password error:", error);
+      setType("login");
+    } catch (error: any) {
       toast({
-        title: "Reset password error",
-        description: error.message || "Error resetting password",
+        title: "Registration failed",
+        description: error.message,
         variant: "destructive",
       });
     } finally {
-      setResetPasswordLoading(false);
+      setLoading(false);
     }
   };
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth`,
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      setResetEmailSent(true);
+      toast({
+        title: "Reset email sent",
+        description: "Please check your email to reset your password.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Failed to send reset email",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const token = urlParams.get("access_token");
+
+      if (!token) {
+        throw new Error("Invalid reset link.");
+      }
+
+      const { error } = await supabase.auth.updateUser({
+        password: password,
+        access_token: token,
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      toast({
+        title: "Password updated",
+        description: "Your password has been successfully updated.",
+      });
+      navigate("/auth");
+    } catch (error: any) {
+      toast({
+        title: "Failed to update password",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderAuthForms = () => (
+    <Tabs defaultValue="login" className="w-[400px]">
+      <TabsList>
+        <TabsTrigger value="login" onClick={() => setType("login")}>
+          Login
+        </TabsTrigger>
+        <TabsTrigger value="register" onClick={() => setType("register")}>
+          Register
+        </TabsTrigger>
+      </TabsList>
+      <Separator className="my-4" />
+      <TabsContent value="login" className="space-y-4">
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              placeholder="Enter your email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              placeholder="Enter your password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          <Button disabled={loading} className="w-full">
+            {loading ? "Logging in..." : "Login"}
+          </Button>
+          <Link
+            to="#"
+            onClick={() => setType("forgot-password")}
+            className="text-sm text-blue-500 hover:underline block text-center"
+          >
+            Forgot password?
+          </Link>
+        </form>
+      </TabsContent>
+      <TabsContent value="register">
+        <form onSubmit={handleRegister} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="username">Username</Label>
+            <Input
+              id="username"
+              placeholder="Enter your username"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              placeholder="Enter your email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              placeholder="Enter your password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          <Button disabled={loading} className="w-full">
+            {loading ? "Registering..." : "Register"}
+          </Button>
+        </form>
+      </TabsContent>
+    </Tabs>
+  );
+
+  const renderForgotPasswordForm = () => (
+    <div className="w-[400px]">
+      <h2 className="text-2xl font-semibold mb-4">Forgot Password</h2>
+      {resetEmailSent ? (
+        <Alert>
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            Please check your email to reset your password.
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <form onSubmit={handleForgotPassword} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              placeholder="Enter your email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <Button disabled={loading} className="w-full">
+            {loading ? "Sending reset email..." : "Send Reset Email"}
+          </Button>
+          <Link
+            to="#"
+            onClick={() => setType("login")}
+            className="text-sm text-blue-500 hover:underline block text-center"
+          >
+            Back to login
+          </Link>
+        </form>
+      )}
+    </div>
+  );
+
+  const renderUpdatePasswordForm = () => (
+    <div className="w-[400px]">
+      <h2 className="text-2xl font-semibold mb-4">Update Password</h2>
+      <form onSubmit={handleUpdatePassword} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="password">New Password</Label>
+          <Input
+            id="password"
+            placeholder="Enter your new password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+        <Button disabled={loading} className="w-full">
+          {loading ? "Updating password..." : "Update Password"}
+        </Button>
+      </form>
+    </div>
+  );
+
   return (
     <div className="min-h-screen flex flex-col">
-      <main className="flex-grow py-20">
-        <div className="container mx-auto px-4">
-          <div className="max-w-md mx-auto">
-            <div className="bg-white rounded-lg shadow-md p-8">
-              <h2 className="heading-md text-center mb-6">
-                {isSignUp ? "Create an Account" : "Sign In"}
-              </h2>
-              
-              <form onSubmit={handleAuth} className="space-y-4">
-                {isSignUp && (
-                  <div className="space-y-2">
-                    <label htmlFor="username" className="block text-sm font-medium text-pickle-700">
-                      Username
-                    </label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <User className="h-5 w-5 text-pickle-400" />
-                      </div>
-                      <input
-                        id="username"
-                        type="text"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        required
-                        className="input-field pl-10"
-                        placeholder="picklelover"
-                      />
-                    </div>
-                  </div>
-                )}
-                
-                <div className="space-y-2">
-                  <label htmlFor="email" className="block text-sm font-medium text-pickle-700">
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Mail className="h-5 w-5 text-pickle-400" />
-                    </div>
-                    <input
-                      id="email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      className="input-field pl-10"
-                      placeholder="your@email.com"
-                    />
-                  </div>
-                </div>
-                
-                <div className="space-y-2">
-                  <label htmlFor="password" className="block text-sm font-medium text-pickle-700">
-                    Password
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Lock className="h-5 w-5 text-pickle-400" />
-                    </div>
-                    <input
-                      id="password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      className="input-field pl-10"
-                      placeholder="••••••••"
-                      minLength={6}
-                    />
-                  </div>
-                  
-                  {!isSignUp && (
-                    <div className="text-right">
-                      <button
-                        type="button"
-                        onClick={() => setShowForgotPassword(true)}
-                        className="text-sm text-pickle-600 hover:text-pickle-800"
-                      >
-                        Forgot password?
-                      </button>
-                    </div>
-                  )}
-                </div>
-                
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="btn-primary w-full flex items-center justify-center"
-                >
-                  {loading ? (
-                    <Loader2 className="h-5 w-5 animate-spin mr-2" />
-                  ) : isSignUp ? (
-                    <>
-                      <UserCheck className="h-5 w-5 mr-2" />
-                      Create Account
-                    </>
-                  ) : (
-                    "Sign In"
-                  )}
-                </button>
-              </form>
-              
-              <div className="mt-4">
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-cream-300"></div>
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-2 bg-white text-pickle-600">
-                      Or continue with
-                    </span>
-                  </div>
-                </div>
-                
-                <div className="mt-4">
-                  <button
-                    type="button"
-                    onClick={handleGoogleSignIn}
-                    className="w-full flex items-center justify-center gap-2 bg-white border border-cream-300 px-4 py-2 rounded hover:bg-cream-50 transition-colors"
-                  >
-                    <Google className="h-5 w-5 text-red-500" />
-                    <span className="font-medium">Google</span>
-                  </button>
-                </div>
-              </div>
-              
-              <div className="mt-6 text-center text-sm">
-                {isSignUp ? (
-                  <>
-                    Already have an account?{" "}
-                    <button
-                      onClick={() => setIsSignUp(false)}
-                      className="text-pickle-600 hover:text-pickle-800 font-medium"
-                    >
-                      Sign In
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    Don't have an account?{" "}
-                    <button
-                      onClick={() => setIsSignUp(true)}
-                      className="text-pickle-600 hover:text-pickle-800 font-medium"
-                    >
-                      Sign Up
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
+      <Header />
+      <main className="flex-grow flex items-center justify-center py-20">
+        <div className="glass p-8 rounded-lg shadow-lg">
+          {type === "login" || type === "register" ? (
+            renderAuthForms()
+          ) : type === "forgot-password" ? (
+            renderForgotPasswordForm()
+          ) : type === "update-password" ? (
+            renderUpdatePasswordForm()
+          ) : null}
         </div>
       </main>
-      
-      <Dialog open={showForgotPassword} onOpenChange={setShowForgotPassword}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Reset Password</DialogTitle>
-            <DialogDescription>
-              Enter your email address and we'll send you a link to reset your password.
-            </DialogDescription>
-          </DialogHeader>
-          
-          <form onSubmit={handleResetPassword} className="space-y-4 py-4">
-            <div className="space-y-2">
-              <label htmlFor="reset-email" className="block text-sm font-medium">
-                Email Address
-              </label>
-              <Input
-                id="reset-email"
-                type="email"
-                value={resetPasswordEmail}
-                onChange={(e) => setResetPasswordEmail(e.target.value)}
-                required
-                placeholder="your@email.com"
-              />
-            </div>
-            
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setShowForgotPassword(false)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={resetPasswordLoading}>
-                {resetPasswordLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                ) : (
-                  <RefreshCw className="h-4 w-4 mr-2" />
-                )}
-                Reset Password
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <Footer />
     </div>
   );
 };

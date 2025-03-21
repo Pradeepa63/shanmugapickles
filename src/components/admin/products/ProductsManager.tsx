@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Package, Loader2, Plus, Edit, Trash, Image as ImageIcon } from "lucide-react";
+import { Package, Loader2, Plus, Edit, Trash } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -18,6 +18,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import ProductForm from "./ProductForm";
+import ProductList from "./ProductList";
+import ProductActions from "./ProductActions";
 
 type ProductData = {
   id: string;
@@ -42,11 +44,6 @@ const ProductsManager = ({ products, categories, loading, fetchProducts }: Produ
   const [isEditingProduct, setIsEditingProduct] = useState(false);
   const [currentProduct, setCurrentProduct] = useState<ProductData | null>(null);
   const { toast } = useToast();
-
-  const getCategoryName = (categoryId: string) => {
-    const category = categories.find(c => c.id === categoryId);
-    return category ? category.name : 'Unknown';
-  };
 
   const handleAddProduct = async (data) => {
     try {
@@ -127,6 +124,11 @@ const ProductsManager = ({ products, categories, loading, fetchProducts }: Produ
     }
   };
 
+  const handleProductEdit = (product: ProductData) => {
+    setCurrentProduct(product);
+    setIsEditingProduct(true);
+  };
+
   return (
     <>
       <div className="flex justify-between items-center mb-6">
@@ -175,69 +177,12 @@ const ProductsManager = ({ products, categories, loading, fetchProducts }: Produ
           <Loader2 className="h-8 w-8 animate-spin text-pickle-500" />
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Product</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Quantity</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {products.map((product) => (
-                <TableRow key={product.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      {product.image ? (
-                        <img 
-                          src={product.image} 
-                          alt={product.name}
-                          className="h-10 w-10 rounded object-cover" 
-                        />
-                      ) : (
-                        <div className="h-10 w-10 flex items-center justify-center bg-cream-100 rounded">
-                          <Package className="h-5 w-5 text-pickle-400" />
-                        </div>
-                      )}
-                      <span>{product.name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>₹{product.amount.toFixed(2)}</TableCell>
-                  <TableCell>{product.quantity}</TableCell>
-                  <TableCell>
-                    <span className="px-2 py-1 rounded text-xs font-medium bg-cream-200 text-pickle-700">
-                      {product.category_id ? getCategoryName(product.category_id) : 'None'}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 w-8 p-0 mr-1"
-                      onClick={() => {
-                        setCurrentProduct(product);
-                        setIsEditingProduct(true);
-                      }}
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 w-8 p-0 text-red-500"
-                      onClick={() => handleDeleteProduct(product.id)}
-                    >
-                      <Trash className="h-4 w-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <ProductList 
+          products={products} 
+          categories={categories} 
+          onEdit={handleProductEdit} 
+          onDelete={handleDeleteProduct} 
+        />
       )}
     </>
   );

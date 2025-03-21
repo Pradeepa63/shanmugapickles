@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/context/UserContext";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 
@@ -54,15 +53,18 @@ const Admin = () => {
   const [orders, setOrders] = useState<OrderData[]>([]);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [loading, setLoading] = useState({
-    users: true,
-    products: true,
-    categories: true,
-    orders: true
+    users: false,
+    products: false,
+    categories: false,
+    orders: false
   });
-  const { isAdmin } = useUser();
+  const { isAdmin, user } = useUser();
   const { toast } = useToast();
 
+  // Fix: Only fetch data when the user is authenticated and is an admin
   useEffect(() => {
+    if (!user || !isAdmin) return;
+    
     if (activeTab === "users" || activeTab === "dashboard") {
       fetchUsers();
     }
@@ -75,7 +77,7 @@ const Admin = () => {
     if (activeTab === "orders" || activeTab === "dashboard") {
       fetchOrders();
     }
-  }, [activeTab]);
+  }, [activeTab, user, isAdmin]);
 
   const fetchUsers = async () => {
     try {
