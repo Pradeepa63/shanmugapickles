@@ -170,11 +170,7 @@ const CategoriesManager = ({ categories, loading, fetchCategories }: CategoriesM
         </Dialog>
       </div>
       
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-pickle-500" />
-        </div>
-      ) : (
+     (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -222,7 +218,7 @@ const CategoriesManager = ({ categories, loading, fetchCategories }: CategoriesM
             </TableBody>
           </Table>
         </div>
-      )}
+      )
     </>
   );
 };

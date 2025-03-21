@@ -111,11 +111,7 @@ const OrdersManager = ({ orders: initialOrders, loading: initialLoading }: Order
     <>
       <h1 className="heading-lg text-pickle-800 mb-6">Manage Orders</h1>
       
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-pickle-500" />
-        </div>
-      ) : (
+      (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -164,7 +160,7 @@ const OrdersManager = ({ orders: initialOrders, loading: initialLoading }: Order
             </TableBody>
           </Table>
         </div>
-      )}
+      )
     </>
   );
 };
