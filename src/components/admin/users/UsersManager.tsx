@@ -56,7 +56,7 @@ const UsersManager = ({ users, loading, fetchUsers }: UsersManagerProps) => {
   return (
     <>
       <h1 className="heading-lg text-pickle-800 mb-6">Manage Users</h1>
-      (
+      
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -91,7 +91,7 @@ const UsersManager = ({ users, loading, fetchUsers }: UsersManagerProps) => {
             </TableBody>
           </Table>
         </div>
-      )
+      
     </>
   );
 };

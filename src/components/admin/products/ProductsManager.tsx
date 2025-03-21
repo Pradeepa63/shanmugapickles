@@ -172,14 +172,14 @@ const ProductsManager = ({ products, categories, loading, fetchProducts }: Produ
         </Dialog>
       </div>
       
-     (
+     
         <ProductList 
           products={products} 
           categories={categories} 
           onEdit={handleProductEdit} 
           onDelete={handleDeleteProduct} 
         />
-      )
+      
     </>
   );
 };

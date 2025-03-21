@@ -170,7 +170,7 @@ const CategoriesManager = ({ categories, loading, fetchCategories }: CategoriesM
         </Dialog>
       </div>
       
-     (
+     
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -218,7 +218,7 @@ const CategoriesManager = ({ categories, loading, fetchCategories }: CategoriesM
             </TableBody>
           </Table>
         </div>
-      )
+      
     </>
   );
 };

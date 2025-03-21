@@ -111,7 +111,7 @@ const OrdersManager = ({ orders: initialOrders, loading: initialLoading }: Order
     <>
       <h1 className="heading-lg text-pickle-800 mb-6">Manage Orders</h1>
       
-      (
+      
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -160,7 +160,7 @@ const OrdersManager = ({ orders: initialOrders, loading: initialLoading }: Order
             </TableBody>
           </Table>
         </div>
-      )
+      
     </>
   );
 };
