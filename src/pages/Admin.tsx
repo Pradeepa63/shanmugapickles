@@ -10,7 +10,6 @@ import Dashboard from "@/components/admin/dashboard/Dashboard";
 import UsersManager from "@/components/admin/users/UsersManager";
 import ProductsManager from "@/components/admin/products/ProductsManager";
 import CategoriesManager from "@/components/admin/categories/CategoriesManager";
-import OrdersManager from "@/components/admin/orders/OrdersManager";
 import SettingsManager from "@/components/admin/settings/SettingsManager";
 
 type UserData = {
@@ -62,8 +61,6 @@ const Admin = () => {
 
   
   useEffect(() => {
-    console.log("Admin page - User:", user);
-    console.log("Admin page - Is admin:", isAdmin);
   }, [user, isAdmin]);
 
  
@@ -79,9 +76,6 @@ const Admin = () => {
       }
       if (activeTab === "categories" || activeTab === "dashboard") {
         await fetchCategories();
-      }
-      if (activeTab === "orders" || activeTab === "dashboard") {
-        await fetchOrders();
       }
     };
     
@@ -163,47 +157,7 @@ const Admin = () => {
     }
   };
 
-  const fetchOrders = async () => {
-    try {
-      setLoading(prev => ({ ...prev, orders: true }));
-      
   
-      setTimeout(() => {
-        setOrders([
-          { 
-            id: "ORD-1001", 
-            customer: "John Doe", 
-            date: new Date().toISOString(), 
-            status: "Delivered", 
-            total: 27.97
-          },
-          { 
-            id: "ORD-1002", 
-            customer: "Jane Smith", 
-            date: new Date().toISOString(), 
-            status: "Processing", 
-            total: 18.98
-          },
-          { 
-            id: "ORD-1003", 
-            customer: "Robert Johnson", 
-            date: new Date().toISOString(), 
-            status: "Shipped", 
-            total: 35.95
-          }
-        ]);
-        setLoading(prev => ({ ...prev, orders: false }));
-      }, 500);
-    } catch (error) {
-      console.error("Error fetching orders:", error);
-      toast({
-        title: "Error",
-        description: "Failed to load orders",
-        variant: "destructive",
-      });
-      setLoading(prev => ({ ...prev, orders: false }));
-    }
-  };
 
   if (!isAdmin) {
     return (
@@ -265,12 +219,7 @@ const Admin = () => {
                 />
               )}
               
-              {activeTab === "orders" && (
-                <OrdersManager 
-                  orders={orders} 
-                  loading={loading.orders}
-                />
-              )}
+            
               
               {activeTab === "settings" && (
                 <SettingsManager />

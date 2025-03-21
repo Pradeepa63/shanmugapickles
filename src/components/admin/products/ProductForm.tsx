@@ -63,7 +63,6 @@ const ProductForm = ({
     if (file) {
       setImageFile(file);
       
-      // Create a preview URL for the image
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result as string);
@@ -79,19 +78,16 @@ const ProductForm = ({
       setIsUploading(true);
       
       try {
-        // Create a unique filename
         const fileExt = imageFile.name.split('.').pop();
         const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
         const filePath = `product-images/${fileName}`;
         
-        // Upload the file to Supabase Storage
+ 
         const { error: uploadError, data: uploadData } = await supabase.storage
           .from('pickles')
           .upload(filePath, imageFile);
           
         if (uploadError) throw uploadError;
-        
-        // Get the public URL for the uploaded image
         const { data: urlData } = supabase.storage
           .from('pickles')
           .getPublicUrl(filePath);
@@ -99,13 +95,12 @@ const ProductForm = ({
         imageUrl = urlData.publicUrl;
       } catch (error) {
         console.error("Error uploading image:", error);
-        // Continue with form submission even if image upload fails
       } finally {
         setIsUploading(false);
       }
     }
     
-    // Add the image URL to the form data
+ 
     await onSubmit({ ...data, image: imageUrl });
   };
   
