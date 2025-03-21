@@ -84,7 +84,7 @@ const Header = () => {
             to="/"
             className="text-2xl font-display font-semibold text-pickle-700 transition-transform hover:scale-105"
           >
-            Pickle<span className="text-accent">Jar</span>
+            Pickle<span className="text-accent">Shop</span>
           </Link>
 
           {/* Desktop Navigation */}

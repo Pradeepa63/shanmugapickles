@@ -163,7 +163,7 @@ const ProductForm = ({
             <FormLabel className="text-right">Image</FormLabel>
             <div className="col-span-3">
               <div className="flex flex-col gap-2">
-                {/* Image preview */}
+    
                 {imagePreview && (
                   <div className="relative w-32 h-32 bg-cream-100 rounded-md overflow-hidden">
                     <img 
@@ -174,7 +174,7 @@ const ProductForm = ({
                   </div>
                 )}
                 
-                {/* File input */}
+              
                 <div className="flex items-center gap-2">
                   <label 
                     htmlFor="image-upload" 

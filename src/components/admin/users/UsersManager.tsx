@@ -68,7 +68,7 @@ const UsersManager = ({ users, loading, fetchUsers }: UsersManagerProps) => {
                 <TableHead>Username</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Role</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+              
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -89,14 +89,6 @@ const UsersManager = ({ users, loading, fetchUsers }: UsersManagerProps) => {
                     }`}>
                       {user.is_admin ? 'admin' : 'user'}
                     </span>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <button
-                      onClick={() => toggleUserRole(user.id, user.is_admin)}
-                      className="text-pickle-600 hover:text-pickle-800 font-medium text-sm"
-                    >
-                      {user.is_admin ? 'Make User' : 'Make Admin'}
-                    </button>
                   </TableCell>
                 </TableRow>
               ))}

@@ -10,7 +10,7 @@ import Dashboard from "@/components/admin/dashboard/Dashboard";
 import UsersManager from "@/components/admin/users/UsersManager";
 import ProductsManager from "@/components/admin/products/ProductsManager";
 import CategoriesManager from "@/components/admin/categories/CategoriesManager";
-import SettingsManager from "@/components/admin/settings/SettingsManager";
+
 
 type UserData = {
   id: string;
@@ -221,9 +221,7 @@ const Admin = () => {
               
             
               
-              {activeTab === "settings" && (
-                <SettingsManager />
-              )}
+             
             </div>
           </div>
         </div>

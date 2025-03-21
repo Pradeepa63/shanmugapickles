@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/context/UserContext";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { Mail, Lock, User, KeyRound } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Input } from "@/components/ui/input";
@@ -133,7 +132,7 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      // Fix: Update the user's password correctly without using access_token property
+    
       const { error } = await supabase.auth.updateUser({
         password: password,
       });
