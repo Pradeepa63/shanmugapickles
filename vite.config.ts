@@ -11,6 +11,7 @@ export default defineConfig({
     },
   },
   server: {
+    port: 8080,
     proxy: {
       '/api/create-razorpay-order': {
         target: 'https://jkpxlsmrqskyulndjcoc.supabase.co/functions/v1/create-razorpay-order',
