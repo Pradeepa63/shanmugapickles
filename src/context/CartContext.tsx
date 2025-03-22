@@ -13,6 +13,7 @@ interface CartContextType {
   removeFromCart: (productId: string) => void;
   updateCartItemQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
+  totalPrice: number;  // Add totalPrice to the context
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -35,6 +36,9 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     const savedCart = localStorage.getItem("cart");
     return savedCart ? JSON.parse(savedCart) : [];
   });
+
+  // Calculate total price
+  const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
   // Save cart to localStorage whenever it changes
   useEffect(() => {
@@ -99,6 +103,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
         removeFromCart,
         updateCartItemQuantity,
         clearCart,
+        totalPrice,  // Export totalPrice
       }}
     >
       {children}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@/context/UserContext";
-import { useCart } from "@/context/CartContext";
+import { useCartContext } from "@/context/CartContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
@@ -13,8 +13,10 @@ import { Loader2 } from "lucide-react";
 const Checkout = () => {
   const navigate = useNavigate();
   const { user } = useUser();
-  const { cart, totalPrice, clearCart } = useCart();
+  const { cart, clearCart } = useCartContext();
   const { toast } = useToast();
+  
+  const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   
   const [formData, setFormData] = useState({
     firstName: "",
@@ -61,7 +63,6 @@ const Checkout = () => {
     try {
       setLoading(true);
       
-      // Create the order
       const { data: orderData, error: orderError } = await supabase
         .from('orders')
         .insert({
@@ -83,7 +84,6 @@ const Checkout = () => {
       
       if (orderError) throw orderError;
       
-      // Create order items
       const orderItems = cart.map(item => ({
         order_id: orderData.id,
         product_id: item.id,
@@ -97,13 +97,11 @@ const Checkout = () => {
       
       if (itemsError) throw itemsError;
       
-      // Process payment if not COD
       if (paymentMethod !== "cod") {
         // Implementation for online payment processing would go here
         // This is a placeholder for future payment gateway integration
       }
       
-      // Clear the cart after successful order
       clearCart();
       
       toast({
@@ -149,7 +147,6 @@ const Checkout = () => {
           <h1 className="heading-lg text-pickle-800 mb-8">Checkout</h1>
           
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Contact Information */}
             <div className="bg-white rounded-lg shadow-md p-6">
               <h2 className="heading-md text-pickle-700 mb-4">Contact Information</h2>
               <Input
@@ -190,7 +187,6 @@ const Checkout = () => {
               />
             </div>
             
-            {/* Shipping Information */}
             <div className="bg-white rounded-lg shadow-md p-6">
               <h2 className="heading-md text-pickle-700 mb-4">Shipping Information</h2>
               <Input
@@ -231,7 +227,6 @@ const Checkout = () => {
               />
             </div>
             
-            {/* Payment Information */}
             <div className="bg-white rounded-lg shadow-md p-6 md:col-span-2">
               <h2 className="heading-md text-pickle-700 mb-4">Payment Information</h2>
               <div className="flex items-center mb-4">
@@ -246,10 +241,8 @@ const Checkout = () => {
                 />
                 <label htmlFor="cod" className="text-pickle-600">Cash on Delivery</label>
               </div>
-              {/* Add other payment methods here */}
             </div>
             
-            {/* Actions */}
             <div className="md:col-span-2 flex justify-between">
               <Button variant="outline" onClick={handleCancel}>Cancel</Button>
               <Button type="submit" disabled={loading}>

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ShoppingCart, Heart } from "lucide-react";
@@ -51,12 +50,10 @@ const ProductCard = ({ product }: ProductCardProps) => {
             onLoad={() => setImageLoaded(true)}
           />
           
-          {/* Category Badge */}
           <div className="absolute top-3 left-3 z-10">
             <CategoryBadge category={product.category} />
           </div>
           
-          {/* Action Buttons */}
           <div
             className={`absolute right-3 top-3 flex flex-col gap-2 transition-all duration-300 transform ${
               isHovered ? "opacity-100 translate-x-0" : "opacity-0 translate-x-2"

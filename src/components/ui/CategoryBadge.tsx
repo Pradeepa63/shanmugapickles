@@ -1,7 +1,8 @@
 
 import React from "react";
 
-type CategoryType = "dill" | "spicy" | "sweet" | "specialty";
+// Update the type to accept any string value
+export type CategoryType = "dill" | "spicy" | "sweet" | "specialty" | string;
 
 interface CategoryBadgeProps {
   category: CategoryType;

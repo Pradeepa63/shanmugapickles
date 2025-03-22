@@ -48,7 +48,6 @@ const ProductDetail = () => {
           setThumbnailsLoaded(new Array(foundProduct.images.length).fill(false));
           setRelatedProducts(getRelatedProducts(foundProduct, 4));
         } else {
-       
           navigate("/products");
           toast.error("Product not found");
         }
@@ -135,7 +134,6 @@ const ProductDetail = () => {
           </div>
           
           {loading ? (
-     
             <div className="flex flex-col md:flex-row gap-8">
               <div className="w-full md:w-1/2 animate-pulse">
                 <div className="aspect-square bg-cream-200 rounded-lg mb-4"></div>
@@ -157,11 +155,9 @@ const ProductDetail = () => {
             </div>
           ) : product ? (
             <>
-       
               <div className="flex flex-col md:flex-row gap-8 mb-16 animate-fade-in">
                 
                 <div className="w-full md:w-1/2">
-       
                   <div className="relative aspect-square mb-4 bg-cream-50 rounded-lg overflow-hidden">
                     {!mainImageLoaded && (
                       <div className="absolute inset-0 flex items-center justify-center">
@@ -177,12 +173,10 @@ const ProductDetail = () => {
                       onLoad={() => setMainImageLoaded(true)}
                     />
                     
-                 
                     <div className="absolute top-4 left-4">
                       <CategoryBadge category={product.category} />
                     </div>
                     
-             
                     <button
                       onClick={handleToggleFavorite}
                       className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center transition-colors hover:bg-white"
@@ -195,7 +189,6 @@ const ProductDetail = () => {
                     </button>
                   </div>
                   
-                
                   <div className="flex gap-2 overflow-x-auto pb-2">
                     {product.images.map((image, index) => (
                       <button
@@ -226,9 +219,7 @@ const ProductDetail = () => {
                   </div>
                 </div>
                 
-   
                 <div className="w-full md:w-1/2">
-               
                   <div className="mb-4">
                     <h1 className="heading-lg text-pickle-800 mb-2">{product.name}</h1>
                     <div className="flex items-center gap-4">
@@ -253,7 +244,6 @@ const ProductDetail = () => {
                     </div>
                   </div>
                   
-            
                   <div className="mb-6">
                     <div className="flex items-center gap-2">
                       <span className="text-2xl font-semibold text-pickle-800">
@@ -272,12 +262,10 @@ const ProductDetail = () => {
                     </div>
                   </div>
                   
-               
                   <p className="text-pickle-600 mb-8">
                     {product.shortDescription}
                   </p>
                   
-       
                   <div className="mb-6">
                     <label className="block text-pickle-800 font-medium mb-2">
                       Quantity
@@ -308,7 +296,6 @@ const ProductDetail = () => {
                     </div>
                   </div>
                   
-            
                   <button
                     onClick={handleAddToCart}
                     className="w-full btn-primary flex items-center justify-center gap-2 mb-4"
@@ -316,7 +303,7 @@ const ProductDetail = () => {
                     <ShoppingCart size={18} />
                     Add to Cart
                   </button>
-            
+                  
                   <div className="bg-cream-50 p-4 rounded-lg mb-8">
                     <div className="flex items-start gap-3 mb-2">
                       <Truck size={18} className="text-pickle-600 mt-0.5" />
@@ -338,7 +325,6 @@ const ProductDetail = () => {
                     </div>
                   </div>
                   
-           
                   <div>
                     <div className="flex border-b border-cream-200 mb-4">
                       <button
@@ -403,7 +389,6 @@ const ProductDetail = () => {
                 </div>
               </div>
               
-             
               <div className="mb-12 animate-fade-in">
                 <h2 className="heading-md text-pickle-800 mb-6">You Might Also Like</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
