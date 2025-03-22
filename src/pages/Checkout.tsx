@@ -98,8 +98,7 @@ const Checkout = () => {
       if (itemsError) throw itemsError;
       
       if (paymentMethod !== "cod") {
-        // Implementation for online payment processing would go here
-        // This is a placeholder for future payment gateway integration
+       handleOnlinePayment();
       }
       
       clearCart();
@@ -126,18 +125,41 @@ const Checkout = () => {
     navigate("/cart");
   };
 
-  const updateOrderStatus = async (orderId: string, status: string) => {
+  const handleOnlinePayment = async () => {
     try {
-      const { error } = await supabase
-        .from('orders')
-        .update({ status })
-        .eq('id', orderId);
-      
-      if (error) throw error;
+      const response = await fetch("/supabase/functions/create-razorpay-order/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: totalPrice * 100, currency: "INR" }), // Razorpay accepts amount in paisa
+      });
+  
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+  
+      const options = {
+        key: "rzp_live_jTgfBBLTMsGEcf",
+        amount: data.amount,
+        currency: "INR",
+        name: "Pickle Shop",
+        description: "Order Payment",
+        order_id: data.id,
+        handler: async (response: any) => {
+          alert("Payment Successful! " + response.razorpay_payment_id);
+          // Order status update logic here
+        },
+        prefill: { name: formData.firstName, email: formData.email, contact: formData.phone },
+        theme: { color: "#3399cc" },
+      };
+  
+      const rzp = new window.Razorpay(options);
+      rzp.open();
     } catch (error) {
-      console.error("Error updating order status:", error);
+      console.error("Error in Razorpay:", error);
     }
   };
+  
+
+
 
   return (
     <div className="min-h-screen flex flex-col">
