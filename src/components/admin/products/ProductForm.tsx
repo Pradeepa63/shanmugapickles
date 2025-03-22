@@ -87,17 +87,18 @@ const ProductForm = ({
       try {
         const fileExt = imageFile.name.split('.').pop();
         const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
-        const filePath = `product-images/${fileName}`;
-        
-        const { error: uploadError, data: uploadData } = await supabase.storage
-          .from('pickles')
+        const filePath = fileName; 
+  
+        const { error: uploadError } = await supabase.storage
+          .from('images') 
           .upload(filePath, imageFile);
           
         if (uploadError) throw uploadError;
+  
         const { data: urlData } = supabase.storage
-          .from('pickles')
+          .from('images')
           .getPublicUrl(filePath);
-          
+  
         imageUrl = urlData.publicUrl;
       } catch (error) {
         console.error("Error uploading image:", error);
@@ -105,9 +106,10 @@ const ProductForm = ({
         setIsUploading(false);
       }
     }
-
+  
     await onSubmit({ ...formData, image: imageUrl });
   };
+  
 
   return (
     <>
