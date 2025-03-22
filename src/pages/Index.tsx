@@ -5,7 +5,6 @@ import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
 import { Product } from "../data/products";
 import HeroSection from "@/components/home/HeroSection";
-import CategorySection from "@/components/home/CategorySection";
 import ProductsSection from "@/components/home/ProductsSection";
 
 const Index = () => {
@@ -76,7 +75,7 @@ const Index = () => {
 
       <main className="flex-grow pt-20 md:pt-0">
         <HeroSection />
-        <CategorySection />
+    
         
         <ProductsSection 
           title="Top Pickles"
