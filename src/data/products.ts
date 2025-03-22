@@ -6,7 +6,7 @@ export interface Product {
   compareAtPrice?: number;
   image: string;
   images: string[];
-  category: "dill" | "spicy" | "sweet" | string; // Added string to accommodate dynamic categories
+  category: string; // Changed from union type to string to accept any category
   shortDescription: string;
   description: string;
   ingredients: string[];

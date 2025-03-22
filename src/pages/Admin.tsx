@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser, type OrderData } from "@/context/UserContext";
@@ -27,6 +28,7 @@ type ProductData = {
   description: string;
   category_id: string;
   created_at: string;
+  image?: string;
 };
 
 type CategoryData = {
@@ -155,8 +157,8 @@ const Admin = () => {
     try {
       setLoading(prev => ({ ...prev, orders: true }));
       
-      const { data, error } = await (supabase
-        .from('orders') as any)
+      const { data, error } = await supabase
+        .from('orders')
         .select('*')
         .order('created_at', { ascending: false });
         

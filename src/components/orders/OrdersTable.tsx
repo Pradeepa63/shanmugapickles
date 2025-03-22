@@ -23,9 +23,8 @@ const OrdersTable = () => {
       
       try {
         setLoading(true);
-        // Use the any type to bypass TypeScript checking for the table that isn't in the types file yet
-        const { data, error } = await (supabase
-          .from('orders') as any)
+        const { data, error } = await supabase
+          .from('orders')
           .select('*')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false });

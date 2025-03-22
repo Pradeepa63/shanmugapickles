@@ -57,6 +57,7 @@ const ProductForm = ({
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(defaultValues.image || null);
   const [isUploading, setIsUploading] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>(defaultValues.category_id || '');
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -71,7 +72,7 @@ const ProductForm = ({
     }
   };
 
-  const handleFormSubmit = async (data) => {
+  const handleFormSubmit = async (data: any) => {
     let imageUrl = defaultValues.image || null;
     
     if (imageFile) {
@@ -82,7 +83,14 @@ const ProductForm = ({
         const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
         const filePath = `product-images/${fileName}`;
         
- 
+        // Create bucket if it doesn't exist
+        const { data: bucketData, error: bucketError } = await supabase.storage.getBucket('pickles');
+        if (bucketError && bucketError.message.includes('not found')) {
+          await supabase.storage.createBucket('pickles', {
+            public: true
+          });
+        }
+        
         const { error: uploadError, data: uploadData } = await supabase.storage
           .from('pickles')
           .upload(filePath, imageFile);
@@ -100,8 +108,14 @@ const ProductForm = ({
       }
     }
     
- 
-    await onSubmit({ ...data, image: imageUrl });
+    // Make sure the category_id is set
+    const formData = {
+      ...data,
+      image: imageUrl,
+      category_id: selectedCategory || data.category_id
+    };
+    
+    await onSubmit(formData);
   };
   
   return (
@@ -144,8 +158,11 @@ const ProductForm = ({
           <div className="grid grid-cols-4 items-center gap-4">
             <FormLabel className="text-right">Category</FormLabel>
             <Select 
-              onValueChange={(value) => form.setValue('category_id', value)}
-              defaultValue={form.getValues('category_id')}
+              value={selectedCategory} 
+              onValueChange={(value) => {
+                setSelectedCategory(value);
+                form.setValue('category_id', value);
+              }}
             >
               <SelectTrigger className="col-span-3">
                 <SelectValue placeholder="Select a category" />

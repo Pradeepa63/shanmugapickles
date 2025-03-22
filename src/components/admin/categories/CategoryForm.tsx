@@ -38,10 +38,12 @@ const CategoryForm = ({
   const form = useForm({ defaultValues });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleFormSubmit = async (data) => {
+  const handleFormSubmit = async (data: any) => {
     setIsSubmitting(true);
     try {
       await onSubmit(data);
+    } catch (error) {
+      console.error("Error submitting form:", error);
     } finally {
       setIsSubmitting(false);
     }

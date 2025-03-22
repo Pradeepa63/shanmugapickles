@@ -45,7 +45,7 @@ const ProductsManager = ({ products, categories, loading, fetchProducts }: Produ
   const [currentProduct, setCurrentProduct] = useState<ProductData | null>(null);
   const { toast } = useToast();
 
-  const handleAddProduct = async (data) => {
+  const handleAddProduct = async (data: any) => {
     try {
       const { error } = await supabase
         .from('pickles')
@@ -70,7 +70,7 @@ const ProductsManager = ({ products, categories, loading, fetchProducts }: Produ
     }
   };
 
-  const handleEditProduct = async (data) => {
+  const handleEditProduct = async (data: any) => {
     try {
       if (!currentProduct) return;
       
@@ -172,14 +172,12 @@ const ProductsManager = ({ products, categories, loading, fetchProducts }: Produ
         </Dialog>
       </div>
       
-     
-        <ProductList 
-          products={products} 
-          categories={categories} 
-          onEdit={handleProductEdit} 
-          onDelete={handleDeleteProduct} 
-        />
-      
+      <ProductList 
+        products={products} 
+        categories={categories} 
+        onEdit={handleProductEdit} 
+        onDelete={handleDeleteProduct} 
+      />
     </>
   );
 };
