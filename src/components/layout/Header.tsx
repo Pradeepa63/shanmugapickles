@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useUser } from "@/context/UserContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { 
@@ -29,6 +29,7 @@ const Header = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const location = useLocation();
+  const navigate = useNavigate();
   const { cart } = useCartContext();
   const { user, profile, isAdmin, signOut } = useUser();
   const isMobile = useIsMobile();
@@ -67,6 +68,7 @@ const Header = () => {
 
   const handleSignOut = async () => {
     await signOut();
+    navigate("/auth");
   };
 
   return (
@@ -160,7 +162,12 @@ const Header = () => {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                 
+                  {isAdmin && (
+                    <DropdownMenuItem onClick={() => navigate('/admin')} className="cursor-pointer">
+                      <ShieldCheck className="mr-2 h-4 w-4" />
+                      <span>Admin Dashboard</span>
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
                     <LogOut className="mr-2 h-4 w-4" />
@@ -270,7 +277,15 @@ const Header = () => {
                     </div>
                   </div>
                   <div className="space-y-3">
-                   
+                    {isAdmin && (
+                      <Link
+                        to="/admin"
+                        className="flex items-center text-accent py-2"
+                      >
+                        <ShieldCheck size={20} className="mr-2" />
+                        <span>Admin Dashboard</span>
+                      </Link>
+                    )}
                     <button
                       onClick={handleSignOut}
                       className="flex items-center text-pickle-600 py-2"

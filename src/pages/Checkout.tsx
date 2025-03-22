@@ -54,7 +54,7 @@ const Checkout = () => {
     defaultValues: {
       firstName: "",
       lastName: "",
-      email: "",
+      email: user?.email || "",
       phone: "",
       address: "",
       city: "",
@@ -71,7 +71,12 @@ const Checkout = () => {
       script.src = "https://checkout.razorpay.com/v1/checkout.js";
       script.async = true;
       script.onload = () => {
+        console.log("Razorpay script loaded successfully");
         setRazorpayScriptLoaded(true);
+        setIsLoading(false);
+      };
+      script.onerror = (error) => {
+        console.error("Failed to load Razorpay script:", error);
         setIsLoading(false);
       };
       document.body.appendChild(script);
@@ -93,6 +98,7 @@ const Checkout = () => {
           
           if (data) {
             form.setValue('email', user.email || '');
+            // Since the profile table doesn't have first_name/last_name, we can't set these values
           }
         } catch (error) {
           console.error('Error fetching user profile:', error);
@@ -130,32 +136,38 @@ const Checkout = () => {
     
     try {
       // Create order in database
-      const { data: orderData, error: orderError } = await supabase
+      const orderData = {
+        user_id: user.id,
+        first_name: data.firstName,
+        last_name: data.lastName,
+        email: data.email,
+        phone: data.phone,
+        address: data.address,
+        city: data.city,
+        state: data.state,
+        zip_code: data.zipCode,
+        payment_method: data.paymentMethod,
+        order_total: orderTotal,
+        status: 'pending'
+      };
+      
+      const { data: insertedOrder, error: orderError } = await supabase
         .from('orders')
-        .insert({
-          user_id: user.id,
-          first_name: data.firstName,
-          last_name: data.lastName,
-          email: data.email,
-          phone: data.phone,
-          address: data.address,
-          city: data.city,
-          state: data.state,
-          zip_code: data.zipCode,
-          payment_method: data.paymentMethod,
-          order_total: orderTotal,
-          status: 'pending'
-        })
+        .insert(orderData)
         .select()
         .single();
         
-      if (orderError) throw orderError;
+      if (orderError) {
+        console.error("Order creation error:", orderError);
+        throw new Error("Failed to create order");
+      }
       
-      setGeneratedOrderId(orderData.id);
+      const orderId = insertedOrder.id;
+      setGeneratedOrderId(orderId);
       
       // Create order items
       const orderItems = cart.map(item => ({
-        order_id: orderData.id,
+        order_id: orderId,
         product_id: item.id,
         quantity: item.quantity,
         price: item.price
@@ -165,20 +177,23 @@ const Checkout = () => {
         .from('order_items')
         .insert(orderItems);
         
-      if (itemsError) throw itemsError;
+      if (itemsError) {
+        console.error("Order items creation error:", itemsError);
+        throw new Error("Failed to create order items");
+      }
       
       // Process payment based on payment method
       if (data.paymentMethod === 'razorpay') {
-        await handleRazorpayPayment(orderData.id);
+        await handleRazorpayPayment(orderId);
       } else {
         // For COD or other payment methods
         toast.success("Order placed successfully!");
         clearCart();
         navigate("/");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating order:', error);
-      toast.error("Failed to place order. Please try again.");
+      toast.error(error.message || "Failed to place order. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -191,7 +206,9 @@ const Checkout = () => {
     }
     
     try {
-      // Create Razorpay order
+      console.log("Creating Razorpay order for amount:", orderTotal);
+      
+      // Create Razorpay order through our edge function
       const response = await fetch('/api/create-razorpay-order', {
         method: 'POST',
         headers: {
@@ -205,8 +222,15 @@ const Checkout = () => {
       });
       
       const razorpayData = await response.json();
+      console.log("Razorpay response:", razorpayData);
       
-      if (!response.ok) throw new Error(razorpayData.error || 'Failed to create payment');
+      if (!response.ok) {
+        throw new Error(razorpayData.error || 'Failed to create payment');
+      }
+      
+      if (!window.Razorpay) {
+        throw new Error("Razorpay not loaded properly");
+      }
       
       // Open Razorpay checkout
       const options = {
@@ -218,23 +242,19 @@ const Checkout = () => {
         order_id: razorpayData.id,
         handler: async function (response: any) {
           try {
-            // Verify payment
-            const verifyResponse = await fetch('/api/verify-razorpay-payment', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_signature: response.razorpay_signature,
-                order_id: orderId
-              }),
-            });
-            
-            const verifyData = await verifyResponse.json();
-            
-            if (!verifyResponse.ok) throw new Error(verifyData.error || 'Payment verification failed');
+            console.log("Payment successful:", response);
+            // Update order status to paid
+            const { error: updateError } = await supabase
+              .from('orders')
+              .update({
+                status: 'paid',
+                payment_id: response.razorpay_payment_id
+              })
+              .eq('id', orderId);
+              
+            if (updateError) {
+              console.error("Order update error:", updateError);
+            }
             
             toast.success("Payment successful! Order placed.");
             clearCart();
@@ -253,11 +273,16 @@ const Checkout = () => {
         }
       };
       
+      console.log("Opening Razorpay with options:", options);
       const razorpay = new window.Razorpay(options);
+      razorpay.on('payment.failed', function(response: any) {
+        console.error("Payment failed:", response.error);
+        toast.error(`Payment failed: ${response.error.description}`);
+      });
       razorpay.open();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Razorpay error:', error);
-      toast.error("Payment initialization failed. Please try again.");
+      toast.error(error.message || "Payment initialization failed. Please try again.");
     }
   };
 

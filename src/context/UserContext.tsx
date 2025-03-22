@@ -39,6 +39,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         
         if (data.session?.user) {
           await fetchUserProfile(data.session.user.id);
+        } else {
+          setProfile(null);
         }
       } catch (error) {
         console.error("Error loading user:", error);
@@ -52,6 +54,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
+        console.log("Auth state changed:", event, !!session);
         setUser(session?.user || null);
         
         if (session?.user) {
@@ -77,9 +80,11 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         .single();
 
       if (profileError) throw profileError;
+      console.log("Profile data fetched:", profileData);
       setProfile(profileData);
     } catch (error) {
       console.error("Error fetching user data:", error);
+      setProfile(null);
     } finally {
       setIsLoading(false);
     }
@@ -92,7 +97,15 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+      setUser(null);
+      setProfile(null);
+      console.log("User signed out successfully");
+      // We don't need to navigate here, we'll handle that in the components
+    } catch (error) {
+      console.error("Error signing out:", error);
+    }
   };
 
   return (

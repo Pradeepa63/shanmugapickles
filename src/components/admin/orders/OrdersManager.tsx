@@ -1,7 +1,7 @@
 
 import { Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import {
   Table,
   TableBody,
@@ -34,41 +34,11 @@ type OrdersManagerProps = {
   loading: boolean;
 };
 
-const OrdersManager = ({ orders: initialOrders, loading: initialLoading }: OrdersManagerProps) => {
-  const [orders, setOrders] = useState<OrderData[]>(initialOrders || []);
-  const [loading, setLoading] = useState(initialLoading);
-
-  useEffect(() => {
-    if (initialOrders) {
-      setOrders(initialOrders);
-      return;
-    }
-    
-    const fetchOrders = async () => {
-      try {
-        setLoading(true);
-        const { data, error } = await supabase
-          .from('orders')
-          .select('*')
-          .order('created_at', { ascending: false });
-          
-        if (error) throw error;
-        
-        setOrders(data || []);
-      } catch (error) {
-        console.error("Error fetching orders:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    fetchOrders();
-  }, [initialOrders]);
+const OrdersManager = ({ orders = [], loading }: OrdersManagerProps) => {
+  const { toast } = useToast();
 
   const updateOrderStatus = async (orderId: string, newStatus: string) => {
     try {
-      setLoading(true);
-      
       const { error } = await supabase
         .from('orders')
         .update({ status: newStatus })
@@ -76,16 +46,17 @@ const OrdersManager = ({ orders: initialOrders, loading: initialLoading }: Order
         
       if (error) throw error;
       
-      // Update local state
-      setOrders(prev => 
-        prev.map(order => 
-          order.id === orderId ? { ...order, status: newStatus } : order
-        )
-      );
+      toast({
+        title: "Order updated",
+        description: `Order status changed to ${newStatus}`,
+      });
     } catch (error) {
       console.error("Error updating order status:", error);
-    } finally {
-      setLoading(false);
+      toast({
+        title: "Error",
+        description: "Failed to update order status",
+        variant: "destructive",
+      });
     }
   };
 
@@ -107,11 +78,23 @@ const OrdersManager = ({ orders: initialOrders, loading: initialLoading }: Order
     }
   };
 
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center p-8">
+        <Loader2 className="h-8 w-8 animate-spin text-pickle-500" />
+      </div>
+    );
+  }
+
   return (
     <>
       <h1 className="heading-lg text-pickle-800 mb-6">Manage Orders</h1>
       
-      
+      {orders.length === 0 ? (
+        <div className="text-center py-8 bg-cream-50 rounded-lg">
+          <p className="text-pickle-600">No orders found</p>
+        </div>
+      ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -148,19 +131,13 @@ const OrdersManager = ({ orders: initialOrders, loading: initialLoading }: Order
                       <option value="delivered">Delivered</option>
                       <option value="cancelled">Cancelled</option>
                     </select>
-                    <button
-                      className="text-pickle-600 hover:text-pickle-800 font-medium text-sm"
-                      onClick={() => alert(`View Order Details: ${order.id}`)}
-                    >
-                      View
-                    </button>
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </div>
-      
+      )}
     </>
   );
 };
