@@ -7,6 +7,14 @@ import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
 import ProductCard from "../components/ui/ProductCard";
 import { Product } from "../data/products";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 
 const Products = () => {
   const location = useLocation();
@@ -19,6 +27,7 @@ const Products = () => {
     parseInt(queryParams.get("minPrice") || "0"),
     parseInt(queryParams.get("maxPrice") || "5000")
   ];
+  const initialPage = parseInt(queryParams.get("page") || "1");
 
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
@@ -30,6 +39,9 @@ const Products = () => {
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [currentPage, setCurrentPage] = useState<number>(initialPage);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const productsPerPage = 4;
   
   // Fetch categories from Supabase
   useEffect(() => {
@@ -148,7 +160,21 @@ const Products = () => {
         product => product.price >= priceRange[0] && product.price <= priceRange[1]
       );
 
-      setFilteredProducts(result);
+      // Calculate total pages
+      setTotalPages(Math.max(1, Math.ceil(result.length / productsPerPage)));
+      
+      // Adjust current page if it exceeds the new total pages
+      if (currentPage > Math.ceil(result.length / productsPerPage)) {
+        setCurrentPage(1);
+      }
+      
+      // Apply pagination
+      const paginatedResults = result.slice(
+        (currentPage - 1) * productsPerPage,
+        currentPage * productsPerPage
+      );
+
+      setFilteredProducts(paginatedResults);
       setIsLoading(false);
 
       const params = new URLSearchParams();
@@ -156,20 +182,23 @@ const Products = () => {
       if (searchQuery) params.set("search", searchQuery);
       if (priceRange[0] > 0) params.set("minPrice", priceRange[0].toString());
       if (priceRange[1] < 5000) params.set("maxPrice", priceRange[1].toString());
+      if (currentPage > 1) params.set("page", currentPage.toString());
 
       navigate({ search: params.toString() }, { replace: true });
     }, 300);
 
     return () => clearTimeout(loadingTimeout);
-  }, [category, priceRange, searchQuery, allProducts, navigate]);
+  }, [category, priceRange, searchQuery, allProducts, navigate, currentPage]);
 
   const handleCategoryChange = (value: string) => {
     setCategory(value);
+    setCurrentPage(1); // Reset to first page when filter changes
     setMobileFiltersOpen(false);
   };
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(event.target.value);
+    setCurrentPage(1); // Reset to first page when filter changes
   };
 
   const handlePriceChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -181,12 +210,19 @@ const Products = () => {
     } else if (name === "maxPrice") {
       setPriceRange([priceRange[0], numValue]);
     }
+    setCurrentPage(1); // Reset to first page when filter changes
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const clearFilters = () => {
     setCategory("");
     setPriceRange([0, 5000]);
     setSearchQuery("");
+    setCurrentPage(1);
     setMobileFiltersOpen(false);
   };
 
@@ -251,6 +287,111 @@ const Products = () => {
       </div>
     </div>
   );
+
+  const renderPagination = () => {
+    if (totalPages <= 1) return null;
+    
+    const pageNumbers = [];
+    const maxPagesToShow = 5;
+    
+    let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+    let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+    
+    if (endPage - startPage + 1 < maxPagesToShow) {
+      startPage = Math.max(1, endPage - maxPagesToShow + 1);
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+      pageNumbers.push(i);
+    }
+    
+    return (
+      <Pagination className="mt-8">
+        <PaginationContent>
+          {currentPage > 1 && (
+            <PaginationItem>
+              <PaginationPrevious 
+                href="#" 
+                onClick={(e) => {
+                  e.preventDefault();
+                  handlePageChange(currentPage - 1);
+                }} 
+              />
+            </PaginationItem>
+          )}
+          
+          {startPage > 1 && (
+            <>
+              <PaginationItem>
+                <PaginationLink 
+                  href="#" 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handlePageChange(1);
+                  }}
+                >
+                  1
+                </PaginationLink>
+              </PaginationItem>
+              {startPage > 2 && (
+                <PaginationItem>
+                  <span className="px-4 py-2">...</span>
+                </PaginationItem>
+              )}
+            </>
+          )}
+          
+          {pageNumbers.map(page => (
+            <PaginationItem key={page}>
+              <PaginationLink 
+                href="#" 
+                isActive={page === currentPage} 
+                onClick={(e) => {
+                  e.preventDefault();
+                  handlePageChange(page);
+                }}
+              >
+                {page}
+              </PaginationLink>
+            </PaginationItem>
+          ))}
+          
+          {endPage < totalPages && (
+            <>
+              {endPage < totalPages - 1 && (
+                <PaginationItem>
+                  <span className="px-4 py-2">...</span>
+                </PaginationItem>
+              )}
+              <PaginationItem>
+                <PaginationLink 
+                  href="#" 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handlePageChange(totalPages);
+                  }}
+                >
+                  {totalPages}
+                </PaginationLink>
+              </PaginationItem>
+            </>
+          )}
+          
+          {currentPage < totalPages && (
+            <PaginationItem>
+              <PaginationNext 
+                href="#" 
+                onClick={(e) => {
+                  e.preventDefault();
+                  handlePageChange(currentPage + 1);
+                }} 
+              />
+            </PaginationItem>
+          )}
+        </PaginationContent>
+      </Pagination>
+    );
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -319,11 +460,14 @@ const Products = () => {
                   <Loader2 className="h-12 w-12 animate-spin text-pickle-500" />
                 </div>
               ) : filteredProducts.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {filteredProducts.map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                  ))}
-                </div>
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {filteredProducts.map((product) => (
+                      <ProductCard key={product.id} product={product} />
+                    ))}
+                  </div>
+                  {renderPagination()}
+                </>
               ) : (
                 <div className="text-center py-12 bg-cream-50 rounded-lg">
                   <h3 className="font-display text-xl font-medium text-pickle-800 mb-3">

@@ -3,13 +3,13 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
-import { getBestSellers, Product } from "../data/products";
+import { Product } from "../data/products";
 import HeroSection from "@/components/home/HeroSection";
 import CategorySection from "@/components/home/CategorySection";
 import ProductsSection from "@/components/home/ProductsSection";
 
 const Index = () => {
-  const [bestSellers, setBestSellers] = useState<Product[]>(getBestSellers());
+  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   
   useEffect(() => {
@@ -21,8 +21,9 @@ const Index = () => {
       setIsLoading(true);
       const { data, error } = await supabase
         .from('pickles')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select('*, categories(*)')
+        .order('created_at', { ascending: false })
+        .limit(4); // Limit to exactly 4 products
         
       if (error) {
         console.error("Error fetching products:", error);
@@ -38,7 +39,7 @@ const Index = () => {
           compareAtPrice: undefined,
           image: item.image || "/dili.jpg",
           images: [item.image || "/dili.jpg"],
-          category: "dill", // Default category
+          category: item.categories?.name || "dill", // Use category name from joined table
           shortDescription: item.description || "A delicious pickle",
           description: item.description || "A delicious pickle with amazing flavor",
           ingredients: ["Cucumbers", "Water", "Vinegar", "Salt"],
@@ -60,7 +61,7 @@ const Index = () => {
           isOnSale: false
         }));
         
-        setBestSellers(transformedProducts);
+        setFeaturedProducts(transformedProducts);
       }
     } catch (err) {
       console.error("Failed to fetch products:", err);
@@ -80,7 +81,7 @@ const Index = () => {
         <ProductsSection 
           title="Top Pickles"
           description="Our most loved pickles that keep our customers coming back for more."
-          products={bestSellers}
+          products={featuredProducts}
           linkText="View All Products"
           linkUrl="/products"
           isLoading={isLoading}
