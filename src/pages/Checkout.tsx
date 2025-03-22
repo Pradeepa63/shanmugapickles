@@ -28,7 +28,7 @@ const Checkout = () => {
     state: "",
     zipCode: "",
   });
-
+  const [paymentMethod, setPaymentMethod] = useState("cod");
   const [loading, setLoading] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -75,9 +75,9 @@ const Checkout = () => {
           city: formData.city,
           state: formData.state,
           zip_code: formData.zipCode,
-          payment_method: "online",
+          payment_method: paymentMethod,
           order_total: totalPrice,
-          status: "pending"
+          status: 'pending'
         })
         .select('id')
         .single();
@@ -96,9 +96,19 @@ const Checkout = () => {
         .insert(orderItems);
       
       if (itemsError) throw itemsError;
-
-      await handleOnlinePayment();
       
+      if (paymentMethod !== "cod") {
+       handleOnlinePayment();
+      }
+      
+      clearCart();
+      
+      toast({
+        title: "Order placed successfully",
+        description: "Your order has been placed. Thank you for shopping with us!",
+      });
+      
+      navigate("/");
     } catch (error) {
       console.error("Error placing order:", error);
       toast({
@@ -109,6 +119,10 @@ const Checkout = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCancel = () => {
+    navigate("/cart");
   };
 
   const handleOnlinePayment = async () => {
@@ -131,12 +145,7 @@ const Checkout = () => {
         order_id: data.id,
         handler: async (response: any) => {
           alert("Payment Successful! " + response.razorpay_payment_id);
-          clearCart(); // Payment success -> clear cart
-          navigate("/");
-          toast({
-            title: "Order placed successfully",
-            description: "Your order has been placed. Thank you for shopping with us!",
-          });
+          // Order status update logic here
         },
         prefill: { name: formData.firstName, email: formData.email, contact: formData.phone },
         theme: { color: "#3399cc" },
@@ -148,6 +157,9 @@ const Checkout = () => {
       console.error("Error in Razorpay:", error);
     }
   };
+  
+
+
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -156,30 +168,108 @@ const Checkout = () => {
         <div className="container mx-auto px-4">
           <h1 className="heading-lg text-pickle-800 mb-8">Checkout</h1>
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="heading-md text-pickle-700 mb-4">Contact Information</h2>
-              <Input type="text" name="firstName" placeholder="First Name" className="mb-4" value={formData.firstName} onChange={handleInputChange} required />
-              <Input type="text" name="lastName" placeholder="Last Name" className="mb-4" value={formData.lastName} onChange={handleInputChange} required />
-              <Input type="email" name="email" placeholder="Email" className="mb-4" value={formData.email} onChange={handleInputChange} required />
-              <Input type="tel" name="phone" placeholder="Phone" className="mb-4" value={formData.phone} onChange={handleInputChange} required />
-            </div>
+  <div className="bg-white rounded-lg shadow-md p-6">
+    <h2 className="heading-md text-pickle-700 mb-4">Contact Information</h2>
+    <Input
+      type="text"
+      name="firstName"
+      placeholder="First Name"
+      className="mb-4"
+      value={formData.firstName}
+      onChange={handleInputChange}
+      required
+    />
+    <Input
+      type="text"
+      name="lastName"
+      placeholder="Last Name"
+      className="mb-4"
+      value={formData.lastName}
+      onChange={handleInputChange}
+      required
+    />
+    <Input
+      type="email"
+      name="email"
+      placeholder="Email"
+      className="mb-4"
+      value={formData.email}
+      onChange={handleInputChange}
+      required
+    />
+    <Input
+      type="tel"
+      name="phone"
+      placeholder="Phone"
+      className="mb-4"
+      value={formData.phone}
+      onChange={handleInputChange}
+      required
+    />
+  </div>
 
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="heading-md text-pickle-700 mb-4">Shipping Information</h2>
-              <Input type="text" name="address" placeholder="Address" className="mb-4" value={formData.address} onChange={handleInputChange} required />
-              <Input type="text" name="city" placeholder="City" className="mb-4" value={formData.city} onChange={handleInputChange} required />
-              <Input type="text" name="state" placeholder="State" className="mb-4" value={formData.state} onChange={handleInputChange} required />
-              <Input type="text" name="zipCode" placeholder="Zip Code" className="mb-4" value={formData.zipCode} onChange={handleInputChange} required />
-            </div>
+  <div className="bg-white rounded-lg shadow-md p-6">
+    <h2 className="heading-md text-pickle-700 mb-4">Shipping Information</h2>
+    <Input
+      type="text"
+      name="address"
+      placeholder="Address"
+      className="mb-4"
+      value={formData.address}
+      onChange={handleInputChange}
+      required
+    />
+    <Input
+      type="text"
+      name="city"
+      placeholder="City"
+      className="mb-4"
+      value={formData.city}
+      onChange={handleInputChange}
+      required
+    />
+    <Input
+      type="text"
+      name="state"
+      placeholder="State"
+      className="mb-4"
+      value={formData.state}
+      onChange={handleInputChange}
+      required
+    />
+    <Input
+      type="text"
+      name="zipCode"
+      placeholder="Zip Code"
+      className="mb-4"
+      value={formData.zipCode}
+      onChange={handleInputChange}
+      required
+    />
+  </div>
 
-            <div className="md:col-span-2 flex justify-between">
-              <Button variant="outline" onClick={() => navigate("/cart")}>Cancel</Button>
-              <Button type="submit" disabled={loading}>
-                {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-                Proceed to Payment
-              </Button>
-            </div>
-          </form>
+  <div className="bg-white rounded-lg shadow-md p-6 md:col-span-2">
+    <h2 className="heading-md text-pickle-700 mb-4">Payment Information</h2>
+    <select
+      name="paymentMethod"
+      value={paymentMethod}
+      onChange={(e) => setPaymentMethod(e.target.value)}
+      className="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pickle-500"
+    >
+      <option value="cod">Cash on Delivery</option>
+      <option value="online">Online Payment</option>
+    </select>
+  </div>
+
+  <div className="md:col-span-2 flex justify-between">
+    <Button variant="outline" onClick={handleCancel}>Cancel</Button>
+    <Button type="submit" disabled={loading}>
+      {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+      Place Order
+    </Button>
+  </div>
+</form>
+
         </div>
       </main>
       <Footer />
