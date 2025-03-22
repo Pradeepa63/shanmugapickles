@@ -13,7 +13,7 @@ const Footer = () => {
           <div className="space-y-4">
             <Link to="/" className="block">
               <h2 className="text-2xl font-display font-semibold text-pickle-700">
-                Pickle<span className="text-accent">Jar</span>
+                Pickle<span className="text-accent">Shop</span>
               </h2>
             </Link>
             <p className="text-pickle-600 max-w-xs">
@@ -72,21 +72,7 @@ const Footer = () => {
           </div>
 
           {/* About Column */}
-          <div>
-            <h3 className="font-display text-lg font-medium mb-4 text-pickle-700">About</h3>
-            <ul className="space-y-3">
-              <li>
-                <Link to="/about" className="text-pickle-600 hover:text-pickle-800 transition-colors">
-                  Our Story
-                </Link>
-              </li>
-              <li>
-                <Link to="/faqs" className="text-pickle-600 hover:text-pickle-800 transition-colors">
-                  FAQs
-                </Link>
-              </li>
-            </ul>
-          </div>
+         
 
           {/* Contact Column */}
           <div>
@@ -103,20 +89,7 @@ const Footer = () => {
                   Contact Form
                 </Link>
               </li>
-              <li>
-                <Link to="/shipping" className="text-pickle-600 hover:text-pickle-800 transition-colors">
-                  Shipping & Returns
-                </Link>
-              </li>
-              <li>
-                <Link to="/privacy" className="text-pickle-600 hover:text-pickle-800 transition-colors">
-                  Privacy Policy
-                </Link>
-              </li><li>
-                <Link to="/terms" className="text-pickle-600 hover:text-pickle-800 transition-colors">
-                  Terms & Conditions
-                </Link>
-              </li>
+             
             </ul>
           </div>
         </div>
