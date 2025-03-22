@@ -1,8 +1,7 @@
-
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Package, Loader2, Edit, Trash } from "lucide-react";
+import { Loader2 ,Trash } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -24,46 +23,47 @@ import { type OrderData } from "@/context/UserContext";
 type OrdersManagerProps = {
   orders: OrderData[];
   loading: boolean;
+  fetchOrders: () => void;
 };
 
-const OrdersManager = ({ orders, loading }: OrdersManagerProps) => {
+const OrdersManager = ({ orders, loading, fetchOrders }: OrdersManagerProps) => {
   const { toast } = useToast();
   const [updatingOrder, setUpdatingOrder] = useState<string | null>(null);
+  const [deletingOrder, setDeletingOrder] = useState<string | null>(null);
 
   const handleStatusChange = async (orderId: string, status: string) => {
     try {
       setUpdatingOrder(orderId);
-      
-      const { error } = await supabase
-        .from('orders')
-        .update({ status })
-        .eq('id', orderId);
-      
+      const { error } = await supabase.from("orders").update({ status }).eq("id", orderId);
       if (error) throw error;
-      
-      toast({
-        title: "Order updated",
-        description: "The order status has been updated successfully",
-      });
+      toast({ title: "Order updated", description: "The order status has been updated successfully" });
+      fetchOrders();
     } catch (error) {
       console.error("Error updating order:", error);
-      toast({
-        title: "Error",
-        description: "Failed to update order status",
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: "Failed to update order status", variant: "destructive" });
     } finally {
       setUpdatingOrder(null);
     }
   };
 
+  const handleDeleteOrder = async (orderId: string) => {
+    try {
+      setDeletingOrder(orderId);
+      const { error } = await supabase.from("orders").delete().eq("id", orderId);
+      if (error) throw error;
+      toast({ title: "Order deleted", description: "The order has been removed successfully" });
+      fetchOrders();
+    } catch (error) {
+      console.error("Error deleting order:", error);
+      toast({ title: "Error", description: "Failed to delete order", variant: "destructive" });
+    } finally {
+      setDeletingOrder(null);
+    }
+  };
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
+    return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
   };
 
   if (loading) {
@@ -77,7 +77,6 @@ const OrdersManager = ({ orders, loading }: OrdersManagerProps) => {
   return (
     <div>
       <h1 className="heading-lg text-pickle-800 mb-6">Manage Orders</h1>
-      
       {orders.length === 0 ? (
         <div className="text-center py-8 bg-cream-50 rounded-lg">
           <p className="text-pickle-600">No orders have been placed yet.</p>
@@ -103,10 +102,7 @@ const OrdersManager = ({ orders, loading }: OrdersManagerProps) => {
                   <TableCell>{formatDate(order.created_at)}</TableCell>
                   <TableCell>₹{order.order_total.toFixed(2)}</TableCell>
                   <TableCell>
-                    <Select 
-                      defaultValue={order.status} 
-                      onValueChange={(value) => handleStatusChange(order.id, value)}
-                    >
+                    <Select defaultValue={order.status} onValueChange={(value) => handleStatusChange(order.id, value)}>
                       <SelectTrigger className="w-[130px]">
                         <SelectValue placeholder="Status" />
                       </SelectTrigger>
@@ -120,12 +116,13 @@ const OrdersManager = ({ orders, loading }: OrdersManagerProps) => {
                     </Select>
                   </TableCell>
                   <TableCell className="text-right">
-                    {updatingOrder === order.id ? (
+                    {updatingOrder === order.id || deletingOrder === order.id ? (
                       <Loader2 className="h-4 w-4 animate-spin ml-auto" />
                     ) : (
                       <div className="flex justify-end space-x-2">
-                        <Button variant="ghost" size="sm">
-                          <Edit className="h-4 w-4" />
+                       
+                        <Button variant="ghost" size="sm" onClick={() => handleDeleteOrder(order.id)}>
+                          <Trash className="h-4 w-4 text-red-500" />
                         </Button>
                       </div>
                     )}
