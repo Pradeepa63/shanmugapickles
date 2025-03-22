@@ -14,6 +14,44 @@ type UserProfile = {
   avatar_url: string | null;
 } | null;
 
+// Add these types to work with the tables directly
+// This is a temporary solution until the types.ts file is regenerated
+type OrderData = {
+  id: string;
+  user_id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  state: string;
+  zip_code: string;
+  payment_method: string;
+  payment_id: string | null;
+  order_total: number;
+  status: string;
+  created_at: string;
+};
+
+type OrderItemData = {
+  id: string;
+  order_id: string;
+  product_id: string;
+  quantity: number;
+  price: number;
+  created_at: string;
+};
+
+// Add this to the global namespace to make it available throughout the app
+declare global {
+  interface Window {
+    Razorpay: any;
+    OrderData: OrderData;
+    OrderItemData: OrderItemData;
+  }
+}
+
 type UserContextType = {
   user: User;
   profile: UserProfile;
@@ -131,3 +169,6 @@ export const useUser = () => {
   }
   return context;
 };
+
+// Export these types for use in other components
+export type { OrderData, OrderItemData };

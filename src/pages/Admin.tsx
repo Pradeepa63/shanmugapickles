@@ -1,7 +1,6 @@
-
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useUser } from "@/context/UserContext";
+import { useUser, type OrderData } from "@/context/UserContext";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 
@@ -34,24 +33,6 @@ type CategoryData = {
   id: string;
   name: string;
   description: string;
-  created_at: string;
-};
-
-type OrderData = {
-  id: string;
-  user_id: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone: string;
-  address: string;
-  city: string;
-  state: string;
-  zip_code: string;
-  payment_method: string;
-  payment_id: string | null;
-  order_total: number;
-  status: string;
   created_at: string;
 };
 
@@ -106,10 +87,9 @@ const Admin = () => {
         
       if (error) throw error;
       
-      // Map data to include email
       const mappedData = data.map(user => ({
         ...user,
-        email: `${user.username}@example.com` // Placeholder email
+        email: `${user.username}@example.com`
       }));
       
       setUsers(mappedData);
@@ -175,15 +155,13 @@ const Admin = () => {
     try {
       setLoading(prev => ({ ...prev, orders: true }));
       
-      // This fetch will work once we've implemented the database updates
-      const { data, error } = await supabase
-        .from('orders')
+      const { data, error } = await (supabase
+        .from('orders') as any)
         .select('*')
         .order('created_at', { ascending: false });
         
       if (error) {
         console.error("Error fetching orders:", error);
-        // If there's an error (likely because the table doesn't exist yet), set empty array
         setOrders([]);
       } else {
         setOrders(data || []);

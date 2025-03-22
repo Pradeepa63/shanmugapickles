@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useUser } from "@/context/UserContext";
+import { useUser, type OrderData } from "@/context/UserContext";
 import { Loader2 } from "lucide-react";
 import {
   Table,
@@ -11,24 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
-type OrderData = {
-  id: string;
-  user_id: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone: string;
-  address: string;
-  city: string;
-  state: string;
-  zip_code: string;
-  payment_method: string;
-  payment_id: string | null;
-  order_total: number;
-  status: string;
-  created_at: string;
-};
 
 const OrdersTable = () => {
   const [orders, setOrders] = useState<OrderData[]>([]);
@@ -41,8 +23,9 @@ const OrdersTable = () => {
       
       try {
         setLoading(true);
-        const { data, error } = await supabase
-          .from('orders')
+        // Use the any type to bypass TypeScript checking for the table that isn't in the types file yet
+        const { data, error } = await (supabase
+          .from('orders') as any)
           .select('*')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false });

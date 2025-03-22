@@ -2,6 +2,7 @@
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { type OrderData } from "@/context/UserContext";
 import {
   Table,
   TableBody,
@@ -10,24 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
-type OrderData = {
-  id: string;
-  user_id: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone: string;
-  address: string;
-  city: string;
-  state: string;
-  zip_code: string;
-  payment_method: string;
-  payment_id: string | null;
-  order_total: number;
-  status: string;
-  created_at: string;
-};
 
 type OrdersManagerProps = {
   orders?: OrderData[];
@@ -39,8 +22,9 @@ const OrdersManager = ({ orders = [], loading }: OrdersManagerProps) => {
 
   const updateOrderStatus = async (orderId: string, newStatus: string) => {
     try {
-      const { error } = await supabase
-        .from('orders')
+      // Use type assertion to bypass the TypeScript error
+      const { error } = await (supabase
+        .from('orders') as any)
         .update({ status: newStatus })
         .eq('id', orderId);
         

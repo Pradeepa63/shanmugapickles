@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -6,7 +5,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCartContext } from "@/context/CartContext";
-import { useUser } from "@/context/UserContext";
+import { useUser, type OrderData, type OrderItemData } from "@/context/UserContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import CartSummary from "@/components/cart/CartSummary";
@@ -151,8 +150,8 @@ const Checkout = () => {
         status: 'pending'
       };
       
-      const { data: insertedOrder, error: orderError } = await supabase
-        .from('orders')
+      const { data: insertedOrder, error: orderError } = await (supabase
+        .from('orders') as any)
         .insert(orderData)
         .select()
         .single();
@@ -173,8 +172,8 @@ const Checkout = () => {
         price: item.price
       }));
       
-      const { error: itemsError } = await supabase
-        .from('order_items')
+      const { error: itemsError } = await (supabase
+        .from('order_items') as any)
         .insert(orderItems);
         
       if (itemsError) {
@@ -244,8 +243,8 @@ const Checkout = () => {
           try {
             console.log("Payment successful:", response);
             // Update order status to paid
-            const { error: updateError } = await supabase
-              .from('orders')
+            const { error: updateError } = await (supabase
+              .from('orders') as any)
               .update({
                 status: 'paid',
                 payment_id: response.razorpay_payment_id
