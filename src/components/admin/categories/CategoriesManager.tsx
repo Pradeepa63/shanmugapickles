@@ -177,7 +177,7 @@ const CategoriesManager = ({ categories, loading, fetchCategories }: CategoriesM
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Description</TableHead>
-                <TableHead>Created At</TableHead>
+             
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -191,7 +191,6 @@ const CategoriesManager = ({ categories, loading, fetchCategories }: CategoriesM
                     </div>
                   </TableCell>
                   <TableCell>{category.description || 'No description'}</TableCell>
-                  <TableCell>{new Date(category.created_at).toLocaleDateString()}</TableCell>
                   <TableCell className="text-right">
                     <Button
                       variant="ghost"

@@ -255,6 +255,7 @@ const Admin = () => {
                 <OrdersManager 
                   orders={orders}
                   loading={loading.orders}
+                  fetchOrders={fetchOrders}
                 />
               )}
             </div>
