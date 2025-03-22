@@ -10,7 +10,6 @@ export const handleLogout = async (navigate: any) => {
       throw error;
     }
     
-    // Redirect to auth page after successful logout
     navigate("/auth");
     toast.success("Logged out successfully");
   } catch (error) {
