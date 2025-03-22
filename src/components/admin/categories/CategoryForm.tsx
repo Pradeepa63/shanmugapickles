@@ -1,5 +1,3 @@
-
-import { useForm } from "react-hook-form";
 import { 
   DialogClose, 
   DialogFooter, 
@@ -27,21 +25,24 @@ type CategoryFormProps = {
 
 const CategoryForm = ({ 
   onSubmit, 
-  defaultValues = {
-    name: '',
-    description: ''
-  },
+  defaultValues = { name: "", description: "" },
   title,
   description,
   submitLabel
 }: CategoryFormProps) => {
-  const form = useForm({ defaultValues });
+  const [formData, setFormData] = useState(defaultValues);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleFormSubmit = async (data: any) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setIsSubmitting(true);
     try {
-      await onSubmit(data);
+      await onSubmit(formData);
     } catch (error) {
       console.error("Error submitting form:", error);
     } finally {
@@ -53,29 +54,33 @@ const CategoryForm = ({
     <>
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>
-          {description}
-        </DialogDescription>
+        <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
-      <form onSubmit={form.handleSubmit(handleFormSubmit)}>
+      
+      <form onSubmit={handleFormSubmit}>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <FormLabel className="text-right">Name</FormLabel>
             <Input
-              id="name"
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
               className="col-span-3"
-              {...form.register('name', { required: true })}
+              required
             />
           </div>
+          
           <div className="grid grid-cols-4 items-center gap-4">
             <FormLabel className="text-right">Description</FormLabel>
             <Textarea
-              id="description"
+              name="description"
+              value={formData.description}
+              onChange={handleInputChange}
               className="col-span-3"
-              {...form.register('description')}
             />
           </div>
         </div>
+        
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="outline">Cancel</Button>

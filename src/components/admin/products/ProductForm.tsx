@@ -1,5 +1,3 @@
-
-import { useForm } from "react-hook-form";
 import { useState } from "react";
 import { 
   DialogClose, 
@@ -42,22 +40,26 @@ const ProductForm = ({
   onSubmit, 
   categories, 
   defaultValues = {
-    name: '',
+    name: "",
     amount: 0,
     quantity: 0,
-    description: '',
-    category_id: '',
-    image: ''
+    description: "",
+    category_id: "",
+    image: "",
   },
   title,
   description,
   submitLabel
 }: ProductFormProps) => {
-  const form = useForm({ defaultValues });
+  const [formData, setFormData] = useState(defaultValues);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(defaultValues.image || null);
   const [isUploading, setIsUploading] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<string>(defaultValues.category_id || '');
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -72,24 +74,20 @@ const ProductForm = ({
     }
   };
 
-  const handleFormSubmit = async (data: any) => {
-    let imageUrl = defaultValues.image || null;
+  const handleCategoryChange = (value: string) => {
+    setFormData((prev) => ({ ...prev, category_id: value }));
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     
+    let imageUrl = formData.image;
     if (imageFile) {
       setIsUploading(true);
-      
       try {
         const fileExt = imageFile.name.split('.').pop();
         const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
         const filePath = `product-images/${fileName}`;
-        
-        // Create bucket if it doesn't exist
-        const { data: bucketData, error: bucketError } = await supabase.storage.getBucket('pickles');
-        if (bucketError && bucketError.message.includes('not found')) {
-          await supabase.storage.createBucket('pickles', {
-            public: true
-          });
-        }
         
         const { error: uploadError, data: uploadData } = await supabase.storage
           .from('pickles')
@@ -107,62 +105,56 @@ const ProductForm = ({
         setIsUploading(false);
       }
     }
-    
-    // Make sure the category_id is set
-    const formData = {
-      ...data,
-      image: imageUrl,
-      category_id: selectedCategory || data.category_id
-    };
-    
-    await onSubmit(formData);
+
+    await onSubmit({ ...formData, image: imageUrl });
   };
-  
+
   return (
     <>
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>
-          {description}
-        </DialogDescription>
+        <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
-      <form onSubmit={form.handleSubmit(handleFormSubmit)}>
+      <form onSubmit={handleFormSubmit}>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <FormLabel className="text-right">Name</FormLabel>
             <Input
-              id="name"
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
               className="col-span-3"
-              {...form.register('name', { required: true })}
+              required
             />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <FormLabel className="text-right">Price (₹)</FormLabel>
             <Input
-              id="amount"
+              name="amount"
               type="number"
               step="0.01"
+              value={formData.amount}
+              onChange={handleInputChange}
               className="col-span-3"
-              {...form.register('amount', { required: true, valueAsNumber: true })}
+              required
             />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <FormLabel className="text-right">Quantity</FormLabel>
             <Input
-              id="quantity"
+              name="quantity"
               type="number"
+              value={formData.quantity}
+              onChange={handleInputChange}
               className="col-span-3"
-              {...form.register('quantity', { required: true, valueAsNumber: true })}
+              required
             />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <FormLabel className="text-right">Category</FormLabel>
             <Select 
-              value={selectedCategory} 
-              onValueChange={(value) => {
-                setSelectedCategory(value);
-                form.setValue('category_id', value);
-              }}
+              value={formData.category_id} 
+              onValueChange={handleCategoryChange}
             >
               <SelectTrigger className="col-span-3">
                 <SelectValue placeholder="Select a category" />
@@ -180,7 +172,6 @@ const ProductForm = ({
             <FormLabel className="text-right">Image</FormLabel>
             <div className="col-span-3">
               <div className="flex flex-col gap-2">
-    
                 {imagePreview && (
                   <div className="relative w-32 h-32 bg-cream-100 rounded-md overflow-hidden">
                     <img 
@@ -190,8 +181,6 @@ const ProductForm = ({
                     />
                   </div>
                 )}
-                
-              
                 <div className="flex items-center gap-2">
                   <label 
                     htmlFor="image-upload" 
@@ -217,9 +206,10 @@ const ProductForm = ({
           <div className="grid grid-cols-4 items-center gap-4">
             <FormLabel className="text-right">Description</FormLabel>
             <Textarea
-              id="description"
+              name="description"
+              value={formData.description}
+              onChange={handleInputChange}
               className="col-span-3"
-              {...form.register('description')}
             />
           </div>
         </div>
