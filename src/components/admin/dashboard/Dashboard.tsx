@@ -4,7 +4,6 @@ import {
   Package, 
   Tag, 
   ShoppingCart, 
-  Loader2 
 } from "lucide-react";
 import { 
   Card, 

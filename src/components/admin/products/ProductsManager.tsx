@@ -2,15 +2,8 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Package, Loader2, Plus, Edit, Trash } from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import {  Plus } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import ProductForm from "./ProductForm";
 import ProductList from "./ProductList";
-import ProductActions from "./ProductActions";
+
 
 type ProductData = {
   id: string;

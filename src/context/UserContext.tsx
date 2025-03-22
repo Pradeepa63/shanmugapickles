@@ -69,48 +69,40 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const initUser = async () => {
-      try {
-        // Get initial session
-        const { data } = await supabase.auth.getSession();
-        setUser(data.session?.user || null);
-        
-        if (data.session?.user) {
-          await fetchUserProfile(data.session.user.id);
-        } else {
-          setProfile(null);
-        }
-      } catch (error) {
-        console.error("Error loading user:", error);
-      } finally {
-        setIsLoading(false);
+    const savedUser = sessionStorage.getItem("user");
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+  
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) {
+        setUser(data.session.user);
+        sessionStorage.setItem("user", JSON.stringify(data.session.user));
+        fetchUserProfile(data.session.user.id);
       }
-    };
-
-    initUser();
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        console.log("Auth state changed:", event, !!session);
-        setUser(session?.user || null);
-        
-        if (session?.user) {
-          await fetchUserProfile(session.user.id);
-        } else {
-          setProfile(null);
-        }
+    });
+  
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        setUser(session.user);
+        sessionStorage.setItem("user", JSON.stringify(session.user));
+        fetchUserProfile(session.user.id);
+      } else {
+        setUser(null);
+        setProfile(null);
+        sessionStorage.removeItem("user");
       }
-    );
-
-    return () => subscription.unsubscribe();
+    });
+  
+    return () => listener.subscription.unsubscribe();
   }, []);
+  
 
   const fetchUserProfile = async (userId: string) => {
     setIsLoading(true);
 
     try {
-      // Get profile
+    
       const { data: profileData, error: profileError } = await supabase
         .from("profiles")
         .select("*")
@@ -139,12 +131,13 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       await supabase.auth.signOut();
       setUser(null);
       setProfile(null);
+      sessionStorage.removeItem("user");
       console.log("User signed out successfully");
-      // We don't need to navigate here, we'll handle that in the components
     } catch (error) {
       console.error("Error signing out:", error);
     }
   };
+  
 
   return (
     <UserContext.Provider
