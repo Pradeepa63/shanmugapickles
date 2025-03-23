@@ -45,8 +45,22 @@ const Checkout = () => {
   const [loading, setLoading] = useState(false);
   const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [razorpayOrderId, setRazorpayOrderId] = useState("");
+  const [razorpaySDKReady, setRazorpaySDKReady] = useState(false);
 
   useEffect(() => {
+    // Check if Razorpay SDK is loaded
+    const checkRazorpaySDK = () => {
+      if (window.Razorpay) {
+        setRazorpaySDKReady(true);
+        console.log("Razorpay SDK is loaded");
+      } else {
+        console.log("Razorpay SDK not loaded, checking again in 1 second");
+        setTimeout(checkRazorpaySDK, 1000);
+      }
+    };
+    
+    checkRazorpaySDK();
+    
     // Initialize user data if available
     if (user) {
       // Prefill email if available
@@ -175,6 +189,10 @@ const Checkout = () => {
       const data = await response.json();
       setRazorpayOrderId(data.id);
       
+      console.log("Razorpay order created:", data);
+      console.log("Razorpay SDK ready:", razorpaySDKReady);
+      console.log("Window.Razorpay:", window.Razorpay);
+      
       // Initialize Razorpay
       if (window.Razorpay) {
         const options = {
@@ -200,14 +218,17 @@ const Checkout = () => {
           }
         };
         
+        console.log("Creating Razorpay instance with options:", options);
         const rzp = new window.Razorpay(options);
         rzp.on('payment.failed', function(response: any) {
           handlePaymentFailure(response, orderId);
         });
         
+        console.log("Opening Razorpay payment window");
         rzp.open();
         setLoading(false);
       } else {
+        console.error("Razorpay SDK not found in window object");
         throw new Error("Razorpay SDK not loaded");
       }
     } catch (error) {
@@ -372,6 +393,11 @@ const Checkout = () => {
                 <option value="cod">Cash on Delivery</option>
                 <option value="online">Online Payment</option>
               </select>
+              {!razorpaySDKReady && paymentMethod === "online" && (
+                <p className="text-yellow-600 mt-2">
+                  Note: Payment gateway is initializing. If you encounter issues, please refresh the page.
+                </p>
+              )}
             </div>
 
             <div className="md:col-span-2 flex justify-between">
