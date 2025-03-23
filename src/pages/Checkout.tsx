@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@/context/UserContext";
 import { useCartContext } from "@/context/CartContext";
@@ -9,6 +10,18 @@ import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -30,6 +43,18 @@ const Checkout = () => {
   });
   const [paymentMethod, setPaymentMethod] = useState("cod");
   const [loading, setLoading] = useState(false);
+  const [paymentProcessing, setPaymentProcessing] = useState(false);
+  const [razorpayOrderId, setRazorpayOrderId] = useState("");
+
+  useEffect(() => {
+    // Initialize user data if available
+    if (user) {
+      // Prefill email if available
+      if (user.email) {
+        setFormData(prev => ({ ...prev, email: user.email }));
+      }
+    }
+  }, [user]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -97,18 +122,19 @@ const Checkout = () => {
       
       if (itemsError) throw itemsError;
       
-      if (paymentMethod !== "cod") {
-       handleOnlinePayment();
+      if (paymentMethod === "online") {
+        await handleOnlinePayment(orderData.id);
+      } else {
+        // For COD, we can complete the checkout immediately
+        clearCart();
+        
+        toast({
+          title: "Order placed successfully",
+          description: "Your order has been placed. Thank you for shopping with us!",
+        });
+        
+        navigate("/");
       }
-      
-      clearCart();
-      
-      toast({
-        title: "Order placed successfully",
-        description: "Your order has been placed. Thank you for shopping with us!",
-      });
-      
-      navigate("/");
     } catch (error) {
       console.error("Error placing order:", error);
       toast({
@@ -116,7 +142,6 @@ const Checkout = () => {
         description: "Failed to place your order. Please try again.",
         variant: "destructive",
       });
-    } finally {
       setLoading(false);
     }
   };
@@ -125,41 +150,129 @@ const Checkout = () => {
     navigate("/cart");
   };
 
-  const handleOnlinePayment = async () => {
+  const handleOnlinePayment = async (orderId: string) => {
     try {
-      const response = await fetch("/supabase/functions/create-razorpay-order/", {
+      setPaymentProcessing(true);
+      
+      // Create Razorpay order
+      const response = await fetch("https://jkpxlsmrqskyulndjcoc.supabase.co/functions/v1/create-razorpay-order", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: totalPrice * 100, currency: "INR" }), // Razorpay accepts amount in paisa
-      });
-  
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
-  
-      const options = {
-        key: "rzp_live_jTgfBBLTMsGEcf",
-        amount: data.amount,
-        currency: "INR",
-        name: "Pickle Shop",
-        description: "Order Payment",
-        order_id: data.id,
-        handler: async (response: any) => {
-          alert("Payment Successful! " + response.razorpay_payment_id);
-          // Order status update logic here
+        headers: { 
+          "Content-Type": "application/json",
         },
-        prefill: { name: formData.firstName, email: formData.email, contact: formData.phone },
-        theme: { color: "#3399cc" },
-      };
-  
-      const rzp = new window.Razorpay(options);
-      rzp.open();
+        body: JSON.stringify({ 
+          amount: totalPrice * 100, // Razorpay amount in paise
+          currency: "INR",
+          receipt: orderId
+        }),
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to create Razorpay order");
+      }
+      
+      const data = await response.json();
+      setRazorpayOrderId(data.id);
+      
+      // Initialize Razorpay
+      if (window.Razorpay) {
+        const options = {
+          key: data.key, // Use the key from the response
+          amount: data.amount,
+          currency: data.currency,
+          name: "Pickle Shop",
+          description: "Order Payment",
+          order_id: data.id,
+          handler: function(response: any) {
+            handlePaymentSuccess(response, orderId);
+          },
+          prefill: {
+            name: `${formData.firstName} ${formData.lastName}`,
+            email: formData.email,
+            contact: formData.phone
+          },
+          notes: {
+            order_id: orderId
+          },
+          theme: {
+            color: "#4AA36C" // Use our pickle green color
+          }
+        };
+        
+        const rzp = new window.Razorpay(options);
+        rzp.on('payment.failed', function(response: any) {
+          handlePaymentFailure(response, orderId);
+        });
+        
+        rzp.open();
+        setLoading(false);
+      } else {
+        throw new Error("Razorpay SDK not loaded");
+      }
     } catch (error) {
-      console.error("Error in Razorpay:", error);
+      console.error("Razorpay error:", error);
+      toast({
+        title: "Payment Error",
+        description: "There was an error initiating payment. Please try again.",
+        variant: "destructive",
+      });
+      setLoading(false);
+      setPaymentProcessing(false);
     }
   };
-  
 
+  const handlePaymentSuccess = async (response: any, orderId: string) => {
+    try {
+      setPaymentProcessing(true);
+      
+      // Verify payment on server
+      const verifyResponse = await fetch("https://jkpxlsmrqskyulndjcoc.supabase.co/functions/v1/verify-razorpay-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          razorpay_payment_id: response.razorpay_payment_id,
+          razorpay_order_id: response.razorpay_order_id,
+          razorpay_signature: response.razorpay_signature,
+          order_id: orderId
+        }),
+      });
+      
+      const result = await verifyResponse.json();
+      
+      if (result.success) {
+        clearCart();
+        toast({
+          title: "Payment Successful",
+          description: "Your order has been placed and payment received. Thank you!",
+        });
+        navigate("/");
+      } else {
+        throw new Error(result.error || "Payment verification failed");
+      }
+    } catch (error) {
+      console.error("Payment verification error:", error);
+      toast({
+        title: "Payment Verification Error",
+        description: "There was an error verifying your payment. Please contact support.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+      setPaymentProcessing(false);
+    }
+  };
 
+  const handlePaymentFailure = async (response: any, orderId: string) => {
+    console.error("Payment failed:", response);
+    toast({
+      title: "Payment Failed",
+      description: "Your payment was not completed. You can try again or choose a different payment method.",
+      variant: "destructive",
+    });
+    setLoading(false);
+    setPaymentProcessing(false);
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -168,111 +281,122 @@ const Checkout = () => {
         <div className="container mx-auto px-4">
           <h1 className="heading-lg text-pickle-800 mb-8">Checkout</h1>
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-  <div className="bg-white rounded-lg shadow-md p-6">
-    <h2 className="heading-md text-pickle-700 mb-4">Contact Information</h2>
-    <Input
-      type="text"
-      name="firstName"
-      placeholder="First Name"
-      className="mb-4"
-      value={formData.firstName}
-      onChange={handleInputChange}
-      required
-    />
-    <Input
-      type="text"
-      name="lastName"
-      placeholder="Last Name"
-      className="mb-4"
-      value={formData.lastName}
-      onChange={handleInputChange}
-      required
-    />
-    <Input
-      type="email"
-      name="email"
-      placeholder="Email"
-      className="mb-4"
-      value={formData.email}
-      onChange={handleInputChange}
-      required
-    />
-    <Input
-      type="tel"
-      name="phone"
-      placeholder="Phone"
-      className="mb-4"
-      value={formData.phone}
-      onChange={handleInputChange}
-      required
-    />
-  </div>
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h2 className="heading-md text-pickle-700 mb-4">Contact Information</h2>
+              <Input
+                type="text"
+                name="firstName"
+                placeholder="First Name"
+                className="mb-4"
+                value={formData.firstName}
+                onChange={handleInputChange}
+                required
+              />
+              <Input
+                type="text"
+                name="lastName"
+                placeholder="Last Name"
+                className="mb-4"
+                value={formData.lastName}
+                onChange={handleInputChange}
+                required
+              />
+              <Input
+                type="email"
+                name="email"
+                placeholder="Email"
+                className="mb-4"
+                value={formData.email}
+                onChange={handleInputChange}
+                required
+              />
+              <Input
+                type="tel"
+                name="phone"
+                placeholder="Phone"
+                className="mb-4"
+                value={formData.phone}
+                onChange={handleInputChange}
+                required
+              />
+            </div>
 
-  <div className="bg-white rounded-lg shadow-md p-6">
-    <h2 className="heading-md text-pickle-700 mb-4">Shipping Information</h2>
-    <Input
-      type="text"
-      name="address"
-      placeholder="Address"
-      className="mb-4"
-      value={formData.address}
-      onChange={handleInputChange}
-      required
-    />
-    <Input
-      type="text"
-      name="city"
-      placeholder="City"
-      className="mb-4"
-      value={formData.city}
-      onChange={handleInputChange}
-      required
-    />
-    <Input
-      type="text"
-      name="state"
-      placeholder="State"
-      className="mb-4"
-      value={formData.state}
-      onChange={handleInputChange}
-      required
-    />
-    <Input
-      type="text"
-      name="zipCode"
-      placeholder="Zip Code"
-      className="mb-4"
-      value={formData.zipCode}
-      onChange={handleInputChange}
-      required
-    />
-  </div>
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h2 className="heading-md text-pickle-700 mb-4">Shipping Information</h2>
+              <Input
+                type="text"
+                name="address"
+                placeholder="Address"
+                className="mb-4"
+                value={formData.address}
+                onChange={handleInputChange}
+                required
+              />
+              <Input
+                type="text"
+                name="city"
+                placeholder="City"
+                className="mb-4"
+                value={formData.city}
+                onChange={handleInputChange}
+                required
+              />
+              <Input
+                type="text"
+                name="state"
+                placeholder="State"
+                className="mb-4"
+                value={formData.state}
+                onChange={handleInputChange}
+                required
+              />
+              <Input
+                type="text"
+                name="zipCode"
+                placeholder="Zip Code"
+                className="mb-4"
+                value={formData.zipCode}
+                onChange={handleInputChange}
+                required
+              />
+            </div>
 
-  <div className="bg-white rounded-lg shadow-md p-6 md:col-span-2">
-    <h2 className="heading-md text-pickle-700 mb-4">Payment Information</h2>
-    <select
-      name="paymentMethod"
-      value={paymentMethod}
-      onChange={(e) => setPaymentMethod(e.target.value)}
-      className="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pickle-500"
-    >
-      <option value="cod">Cash on Delivery</option>
-      <option value="online">Online Payment</option>
-    </select>
-  </div>
+            <div className="bg-white rounded-lg shadow-md p-6 md:col-span-2">
+              <h2 className="heading-md text-pickle-700 mb-4">Payment Information</h2>
+              <select
+                name="paymentMethod"
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+                className="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pickle-500"
+              >
+                <option value="cod">Cash on Delivery</option>
+                <option value="online">Online Payment</option>
+              </select>
+            </div>
 
-  <div className="md:col-span-2 flex justify-between">
-    <Button variant="outline" onClick={handleCancel}>Cancel</Button>
-    <Button type="submit" disabled={loading}>
-      {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-      Place Order
-    </Button>
-  </div>
-</form>
-
+            <div className="md:col-span-2 flex justify-between">
+              <Button variant="outline" onClick={handleCancel} disabled={loading || paymentProcessing}>Cancel</Button>
+              <Button type="submit" disabled={loading || paymentProcessing}>
+                {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                {paymentProcessing ? "Processing Payment..." : "Place Order"}
+              </Button>
+            </div>
+          </form>
         </div>
       </main>
       <Footer />
+      
+      <Dialog open={paymentProcessing && !razorpayOrderId} modal>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Processing Payment</DialogTitle>
+          </DialogHeader>
+          <div className="flex items-center justify-center p-6">
+            <Loader2 className="h-8 w-8 animate-spin text-pickle-500 mr-2" />
+            <p>Please wait while we connect to the payment gateway...</p>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
