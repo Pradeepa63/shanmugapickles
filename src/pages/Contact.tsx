@@ -20,7 +20,7 @@ const Contact = () => {
     setIsSubmitting(true);
   
     try {
-      // Store the contact form data in the contacts table
+     
       const { error } = await supabase
         .from('contacts')
         .insert([

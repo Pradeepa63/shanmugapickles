@@ -89,7 +89,6 @@ const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
           <span>Orders</span>
         </button>
 
-        {/* Logout Button */}
         <button 
           onClick={handleLogout}
           className="w-full flex items-center space-x-3 px-4 py-3 rounded-md bg-red-500 text-white hover:bg-red-600 transition-colors"
