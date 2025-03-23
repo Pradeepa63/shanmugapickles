@@ -1,4 +1,3 @@
-
 import * as React from "react"
 import * as LabelPrimitive from "@radix-ui/react-label"
 import { Slot } from "@radix-ui/react-slot"
@@ -8,7 +7,6 @@ import {
   FieldPath,
   FieldValues,
   FormProvider,
-  useFormContext,
 } from "react-hook-form"
 
 import { cn } from "@/lib/utils"
@@ -43,13 +41,11 @@ const FormField = <
 const useFormField = () => {
   const fieldContext = React.useContext(FormFieldContext);
   const itemContext = React.useContext(FormItemContext);
-  const { formState } = useFormContext();
 
   if (!fieldContext) {
     throw new Error("useFormField should be used within <FormField>");
   }
 
-  const fieldState = formState.errors[fieldContext.name];
   const { id } = itemContext || {};
 
   return {
@@ -58,7 +54,6 @@ const useFormField = () => {
     formItemId: id ? `${id}-form-item` : "",
     formDescriptionId: id ? `${id}-form-item-description` : "",
     formMessageId: id ? `${id}-form-item-message` : "",
-    error: fieldState,
   };
 };
 
