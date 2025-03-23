@@ -1,3 +1,4 @@
+
 import * as React from "react"
 import * as LabelPrimitive from "@radix-ui/react-label"
 import { Slot } from "@radix-ui/react-slot"
@@ -38,6 +39,17 @@ const FormField = <
   )
 }
 
+// Extended context to include error state
+type FormItemContextValue = {
+  id: string
+  error?: boolean
+  errorMessage?: string
+}
+
+const FormItemContext = React.createContext<FormItemContextValue>(
+  {} as FormItemContextValue
+)
+
 const useFormField = () => {
   const fieldContext = React.useContext(FormFieldContext);
   const itemContext = React.useContext(FormItemContext);
@@ -46,7 +58,7 @@ const useFormField = () => {
     throw new Error("useFormField should be used within <FormField>");
   }
 
-  const { id } = itemContext || {};
+  const { id, error, errorMessage } = itemContext || {};
 
   return {
     id: id || "",
@@ -54,26 +66,19 @@ const useFormField = () => {
     formItemId: id ? `${id}-form-item` : "",
     formDescriptionId: id ? `${id}-form-item-description` : "",
     formMessageId: id ? `${id}-form-item-message` : "",
+    error,
+    errorMessage
   };
 };
 
-
-type FormItemContextValue = {
-  id: string
-}
-
-const FormItemContext = React.createContext<FormItemContextValue>(
-  {} as FormItemContextValue
-)
-
 const FormItem = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => {
+  React.HTMLAttributes<HTMLDivElement> & { error?: boolean; errorMessage?: string }
+>(({ className, error, errorMessage, ...props }, ref) => {
   const id = React.useId()
 
   return (
-    <FormItemContext.Provider value={{ id }}>
+    <FormItemContext.Provider value={{ id, error, errorMessage }}>
       <div ref={ref} className={cn("space-y-2", className)} {...props} />
     </FormItemContext.Provider>
   )
@@ -140,8 +145,8 @@ const FormMessage = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
-  const { error, formMessageId } = useFormField()
-  const body = error ? String(error?.message) : children
+  const { error, errorMessage, formMessageId } = useFormField()
+  const body = error ? errorMessage || String(error) : children
 
   if (!body) {
     return null

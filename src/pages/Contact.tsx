@@ -3,29 +3,55 @@ import { useState } from "react";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "@/components/ui/use-toast";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { MapPin, Phone, Mail, Clock, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 
 const Contact = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
   
-    setTimeout(() => {
+    try {
+      // Store the contact form data in the contacts table
+      const { error } = await supabase
+        .from('contacts')
+        .insert([
+          { 
+            name, 
+            email, 
+            message 
+          }
+        ]);
+      
+      if (error) throw error;
+
       toast({
         title: "Message Sent",
         description: "Thank you for reaching out! We'll get back to you soon.",
       });
+      
+      // Clear form after successful submission
       setName("");
       setEmail("");
       setMessage("");
+    } catch (error) {
+      console.error("Error submitting contact form:", error);
+      toast({
+        title: "Error",
+        description: "Failed to send your message. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
       setIsSubmitting(false);
-    }, 800);
+    }
   };
 
   return (
@@ -91,13 +117,18 @@ const Contact = () => {
                   />
                 </div>
                 
-                <button
+                <Button
                   type="submit"
                   className="w-full px-6 py-3 bg-pickle-600 text-white rounded-md hover:bg-pickle-700 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? "Sending..." : "Send Message"}
-                </button>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> 
+                      Sending...
+                    </>
+                  ) : "Send Message"}
+                </Button>
               </form>
             </div>
             
