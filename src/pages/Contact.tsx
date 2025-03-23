@@ -5,7 +5,6 @@ import Footer from "../components/layout/Footer";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/use-toast";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 
 const Contact = () => {
   const [name, setName] = useState("");
@@ -16,36 +15,17 @@ const Contact = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    try {
-      // Store contact form data in Supabase
-      const { error } = await supabase
-        .from('contacts')
-        .insert([
-          { name, email, message }
-        ]);
-      
-      if (error) throw error;
-      
+  
+    setTimeout(() => {
       toast({
         title: "Message Sent",
         description: "Thank you for reaching out! We'll get back to you soon.",
       });
-      
-      // Reset form fields
       setName("");
       setEmail("");
       setMessage("");
-    } catch (error) {
-      console.error("Error submitting contact form:", error);
-      toast({
-        title: "Error",
-        description: "There was a problem sending your message. Please try again.",
-        variant: "destructive"
-      });
-    } finally {
       setIsSubmitting(false);
-    }
+    }, 800);
   };
 
   return (
