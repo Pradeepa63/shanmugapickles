@@ -46,7 +46,7 @@ const OrderItems = ({ orderId }: OrderItemsProps) => {
         const itemsWithProductNames = await Promise.all(
           items.map(async (item) => {
             const { data: product } = await supabase
-              .from('products')
+              .from('pickles')
               .select('name')
               .eq('id', item.product_id)
               .single();
