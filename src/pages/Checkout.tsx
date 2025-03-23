@@ -10,6 +10,7 @@ import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2 } from "lucide-react";
+
 import {
   Dialog,
   DialogContent,
@@ -48,7 +49,7 @@ const Checkout = () => {
   const [razorpaySDKReady, setRazorpaySDKReady] = useState(false);
 
   useEffect(() => {
-    // Check if Razorpay SDK is loaded
+   
     const checkRazorpaySDK = () => {
       if (window.Razorpay) {
         setRazorpaySDKReady(true);
@@ -60,10 +61,9 @@ const Checkout = () => {
     };
     
     checkRazorpaySDK();
-    
-    // Initialize user data if available
+  
     if (user) {
-      // Prefill email if available
+     
       if (user.email) {
         setFormData(prev => ({ ...prev, email: user.email }));
       }
@@ -77,6 +77,15 @@ const Checkout = () => {
       [name]: value,
     }));
   };
+
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => setRazorpaySDKReady(true);
+    document.body.appendChild(script);
+  }, []);
+  
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,7 +148,7 @@ const Checkout = () => {
       if (paymentMethod === "online") {
         await handleOnlinePayment(orderData.id);
       } else {
-        // For COD, we can complete the checkout immediately
+       
         clearCart();
         
         toast({
@@ -168,15 +177,16 @@ const Checkout = () => {
     try {
       setPaymentProcessing(true);
       
-      // Create Razorpay order
+     
       const response = await fetch("https://jkpxlsmrqskyulndjcoc.supabase.co/functions/v1/create-razorpay-order", {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY}`, 
+           "Authorization": `Bearer ${import.meta.env.SUPABASE_SERVICE_ROLE_KEY}`,
+
         },
         body: JSON.stringify({ 
-          amount: totalPrice * 100, // Razorpay amount in paise
+          amount: totalPrice, 
           currency: "INR",
           receipt: orderId
         }),
@@ -193,11 +203,10 @@ const Checkout = () => {
       console.log("Razorpay order created:", data);
       console.log("Razorpay SDK ready:", razorpaySDKReady);
       console.log("Window.Razorpay:", window.Razorpay);
-      
-      // Initialize Razorpay
+  
       if (window.Razorpay) {
         const options = {
-          key: data.key, // Use the key from the response
+          key: import.meta.env.RAZORPAY_KEY_ID, 
           amount: data.amount,
           currency: data.currency,
           name: "Pickle Shop",
@@ -215,7 +224,7 @@ const Checkout = () => {
             order_id: orderId
           },
           theme: {
-            color: "#4AA36C" // Use our pickle green color
+            color: "#4AA36C" 
           }
         };
         
@@ -248,7 +257,7 @@ const Checkout = () => {
     try {
       setPaymentProcessing(true);
       
-      // Verify payment on server
+ 
       const verifyResponse = await fetch("https://jkpxlsmrqskyulndjcoc.supabase.co/functions/v1/verify-razorpay-payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

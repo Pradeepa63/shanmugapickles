@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from "react
 import { supabase } from "@/integrations/supabase/client";
 
 type User = {
+  access_token: any;
   id: string;
   email?: string;
 } | null;
