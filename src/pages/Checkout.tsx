@@ -173,6 +173,7 @@ const Checkout = () => {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY}`, 
         },
         body: JSON.stringify({ 
           amount: totalPrice * 100, // Razorpay amount in paise
