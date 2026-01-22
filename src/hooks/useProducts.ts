@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Product } from "../data/products";
 
-export const useProducts = (productsPerPage: number = 4) => {
+export const useProducts = (productsPerPage: number = 12) => {
   const location = useLocation();
   const navigate = useNavigate();
   const queryParams = new URLSearchParams(location.search);

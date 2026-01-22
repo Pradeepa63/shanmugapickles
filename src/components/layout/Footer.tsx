@@ -13,7 +13,7 @@ const Footer = () => {
           <div className="space-y-4">
             <Link to="/" className="block">
               <h2 className="text-2xl font-display font-semibold text-white">
-                Pickle<span className="text-accent text-white">Shop</span>
+                Shanmuga<span className="text-accent text-white">Pickles</span>
               </h2>
             </Link>
             <p className="text-white max-w-xs">
